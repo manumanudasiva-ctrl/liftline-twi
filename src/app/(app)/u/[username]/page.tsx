@@ -4,6 +4,7 @@ import { ApproveRequestForm, DeclineForm, FollowButton } from "@/components/peop
 import ProgressSection from "@/components/progress/ProgressSection";
 import { createClient } from "@/lib/supabase/server";
 import { todayMadrid } from "@/lib/dates";
+import type { Database } from "@/lib/types/db";
 
 export type ProfileSummary = {
   id: string;
@@ -60,7 +61,18 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   const { data: checkinRows } = summary.can_view_progress
     ? await supabase.from("checkins").select("checkin_date").eq("user_id", summary.id).gte("checkin_date", firstDay).lte("checkin_date", today)
     : { data: [] };
+  const { data: headlineSeries } = summary.can_view_progress
+    ? await supabase.rpc("get_progress_series", { p_user_id: summary.id })
+    : { data: [] };
   const checkinDates = new Set((checkinRows ?? []).map((row) => row.checkin_date));
+  const progressSeries = (headlineSeries ?? []) as Database["public"]["Functions"]["get_progress_series"]["Returns"];
+  const liftPoints = progressSeries.filter((point) => point.series === "lift");
+  const bestLift = liftPoints.reduce((best, point) => Math.max(best, Number(point.value)), 0);
+  const bestLiftPoint = liftPoints.find((point) => Number(point.value) === bestLift);
+  const bestLiftName = bestLiftPoint?.exercise_name ?? "Best lift";
+  const bestLiftLabel = bestLiftPoint?.unit === "pct" ? `${bestLift.toFixed(1)}%` : `${bestLift.toFixed(1)} kg`;
+  let streak = 0;
+  for (let offset = 0; offset < 14 && checkinDates.has(shiftDate(today, -offset)); offset += 1) streak += 1;
   const { data: latestCard } = summary.is_me
     ? await supabase.from("weekly_cards").select("bullets, acknowledged_at").order("created_at", { ascending: false }).limit(1).maybeSingle()
     : { data: null };
@@ -106,6 +118,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
         <span><strong className="text-zinc-100">{summary.following_count}</strong> following</span>
       </div>
 
+      {summary.can_view_progress && (
+        <div className="mt-6 grid grid-cols-3 gap-2">
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Best PR</p><p className="mt-2 truncate text-lg font-black text-lime-400">{bestLift ? bestLiftLabel : "—"}</p><p className="mt-1 truncate text-[11px] text-zinc-500">{bestLiftName}</p></div>
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Check-ins</p><p className="mt-2 text-lg font-black text-zinc-100">{checkinDates.size}<span className="text-sm text-zinc-500">/14</span></p><p className="mt-1 text-[11px] text-zinc-500">days showing up</p></div>
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Streak</p><p className="mt-2 text-lg font-black text-zinc-100">{streak}<span className="text-sm text-zinc-500">d</span></p><p className="mt-1 text-[11px] text-zinc-500">current run</p></div>
+        </div>
+      )}
+
       {summary.kg_hidden && <span className="mt-5 inline-flex rounded-full border border-lime-400/40 bg-lime-400/10 px-3 py-1 text-xs font-medium text-lime-300">Kg hidden</span>}
 
       {summary.can_view_progress && (
@@ -129,17 +149,17 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
       {summary.can_view_progress && summary.goal_text && (
         <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lime-400">{goalLabel(summary.goal_type)}</p>
+            <span className="rounded-full bg-lime-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-lime-300">{goalLabel(summary.goal_type)}</span>
             {summary.target_date && <time className="text-xs text-zinc-500" dateTime={summary.target_date}>{summary.target_date}</time>}
           </div>
           <p className="mt-2 text-lg font-medium text-zinc-100">{summary.goal_text}</p>
         </div>
       )}
 
-      {summary.is_me && latestCard && (
+      {summary.is_me && (
         <Link className="mt-6 block rounded-2xl border border-lime-400/30 bg-lime-400/5 p-4 hover:border-lime-400/60" href="/insights">
-          <p className="text-sm font-semibold text-lime-300">Your weekly card</p>
-          <p className="mt-2 text-sm text-zinc-300">{firstBullet ?? "Your latest card is ready to review."}</p>
+          <p className="text-sm font-semibold text-lime-300">{latestCard ? "Your weekly card" : "Weekly insights"}</p>
+          <p className="mt-2 text-sm text-zinc-300">{firstBullet ?? "Generate a five-bullet read on your recent training."}</p>
         </Link>
       )}
 
@@ -149,4 +169,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
       </section>
     </section>
   );
+}
+
+function shiftDate(date: string, days: number) {
+  const shifted = new Date(`${date}T12:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().slice(0, 10);
 }

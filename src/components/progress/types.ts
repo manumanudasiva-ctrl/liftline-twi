@@ -13,5 +13,5 @@ export function formatProgressValue(value: number, unit: string) {
 
 export function formatChartDay(day: string) {
   const [year, month, date] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(year, month - 1, date, 12));
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Madrid" }).format(new Date(Date.UTC(year, month - 1, date, 12)));
 }

@@ -2,6 +2,7 @@ import GenerateCardForm from "@/components/insights/GenerateCardForm";
 import WeeklyCardView from "@/components/insights/WeeklyCardView";
 import { createClient } from "@/lib/supabase/server";
 import type { WeeklyBullet, WeeklyCardViewModel } from "@/lib/ai/types";
+import Link from "next/link";
 
 function readBullets(value: unknown): WeeklyBullet[] {
   if (!Array.isArray(value)) return [];
@@ -26,7 +27,7 @@ export default async function InsightsPage() {
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lime-400">Insights</p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-100">Your weekly progress card</h1>
       <p className="mt-3 text-sm leading-6 text-zinc-400">A five-bullet summary of your recent training logs. It is advisory and not medical advice.</p>
-      {viewModel ? <WeeklyCardView card={viewModel} /> : <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4"><p className="text-sm leading-6 text-zinc-300">Generate a card from your last 14 days when you have at least three lift or bodyweight logs.</p></div>}
+      {viewModel ? <WeeklyCardView card={viewModel} /> : <div className="mt-6 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/60 p-5"><p className="font-semibold text-zinc-100">Your first card starts with a few logs.</p><p className="mt-2 text-sm leading-6 text-zinc-400">Record at least three lift or bodyweight entries, then generate a five-bullet summary.</p><Link className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-lime-400 px-4 text-sm font-bold text-zinc-950" href="/log">Log a session</Link></div>}
       <div className="mt-6"><GenerateCardForm /></div>
     </section>
   );

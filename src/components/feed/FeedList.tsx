@@ -5,10 +5,11 @@ import Link from "next/link";
 import PostCard from "@/components/feed/PostCard";
 import { loadMoreFeed, type FeedActionState } from "@/app/(app)/feed/actions";
 import type { FeedPost } from "@/components/feed/types";
+import type { CommentTag } from "@/components/feed/TagChip";
 
 const initialState: FeedActionState = { ok: false, posts: [], checkinUrls: {} };
 
-export default function FeedList({ initialPosts, initialCheckinUrls }: { initialPosts: FeedPost[]; initialCheckinUrls: Record<string, string> }) {
+export default function FeedList({ initialPosts, initialCheckinUrls, initialCommentTags }: { initialPosts: FeedPost[]; initialCheckinUrls: Record<string, string>; initialCommentTags: Record<string, CommentTag[]> }) {
   const [posts, setPosts] = useState(initialPosts);
   const [checkinUrls, setCheckinUrls] = useState(initialCheckinUrls);
   const [hasMore, setHasMore] = useState(initialPosts.length >= 20);
@@ -41,7 +42,7 @@ export default function FeedList({ initialPosts, initialCheckinUrls }: { initial
 
   return (
     <div className="space-y-4">
-      {posts.map((post) => <PostCard key={post.post_id} post={post} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} />)}
+      {posts.map((post) => <PostCard key={post.post_id} post={post} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} commentTags={initialCommentTags[post.post_id]} />)}
       {state.error && <p className="text-sm text-red-300" role="alert">{state.error}</p>}
       {hasMore && before && (
         <form action={action}>

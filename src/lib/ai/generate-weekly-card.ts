@@ -41,22 +41,6 @@ function promptText(stats: WeeklyStats) {
   return `${prompt.system}\n---\n${prompt.user}`;
 }
 
-async function logRejectedAttempt(userId: string, error: string, input: Json = {}) {
-  const env = getAiEnv();
-  await logAiRun({
-    user_id: userId,
-    feature: "weekly_card",
-    provider: env.AI_PROVIDER,
-    model: env.AI_MODEL ?? "none",
-    prompt: error,
-    input,
-    output: null,
-    status: "error",
-    error,
-    latency_ms: 0,
-  });
-}
-
 export async function generateWeeklyCard(): Promise<WeeklyCardViewModel> {
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getUser();
@@ -69,12 +53,12 @@ export async function generateWeeklyCard(): Promise<WeeklyCardViewModel> {
     .from("ai_runs")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
+    .in("status", ["ok", "fallback"])
     .gte("created_at", bounds.start)
     .lt("created_at", bounds.end);
   if (rateError) throw new WeeklyCardError(500, "Could not check your daily card limit. Try again.");
 
   if ((count ?? 0) >= 5) {
-    try { await logRejectedAttempt(user.id, RATE_LIMIT_MESSAGE); } catch { /* Do not expose logging details. */ }
     throw new WeeklyCardError(429, RATE_LIMIT_MESSAGE);
   }
 
@@ -83,8 +67,6 @@ export async function generateWeeklyCard(): Promise<WeeklyCardViewModel> {
 
   const prompt = buildPrompt(stats);
   if (stats.totalSessions < 3) {
-    try { await logRejectedAttempt(user.id, INSUFFICIENT_DATA_MESSAGE, stats as unknown as Json); }
-    catch { throw new WeeklyCardError(500, "Could not record this attempt. Try again."); }
     throw new WeeklyCardError(422, INSUFFICIENT_DATA_MESSAGE);
   }
 

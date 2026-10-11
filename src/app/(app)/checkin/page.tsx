@@ -24,8 +24,8 @@ export default async function CheckinPage() {
   return (
     <section className="py-5">
       <div className="mb-6">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-lime-400">Daily check-in</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-100">Show up today.</h1>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Daily check-in</p>
+        <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] text-zinc-100">Show up today.</h1>
         <p className="mt-3 text-zinc-400">One in-app gym photo keeps your training log honest.</p>
       </div>
 

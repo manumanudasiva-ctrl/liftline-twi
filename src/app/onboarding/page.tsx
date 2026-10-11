@@ -40,7 +40,7 @@ export default async function OnboardingPage() {
       <div className="mx-auto w-full max-w-[480px]">
         <div className="mb-8">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-lime-400">LiftLine</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-100">Set up your progress profile.</h1>
+          <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] text-zinc-100">Build your training identity.</h1>
           <p className="mt-3 text-zinc-400">Three quick choices, then you can start logging.</p>
         </div>
         <ProfileForm initialValues={initialValues} mode="onboarding" />
