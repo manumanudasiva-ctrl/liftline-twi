@@ -7,6 +7,7 @@ import TagChip, { type CommentTag } from "@/components/feed/TagChip";
 import type { FeedPost } from "@/components/feed/types";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/types/db";
+import { signCheckinUrls } from "@/lib/storage";
 
 type Comment = Database["public"]["Tables"]["comments"]["Row"];
 
@@ -25,6 +26,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
   const { data: feedPosts } = await supabase.rpc("get_feed", { p_before: before, p_limit: 50 });
   const feedPost = (feedPosts as FeedPost[] | null | undefined)?.find((item) => item.post_id === post.id);
   if (!feedPost) notFound();
+  const checkinUrls = await signCheckinUrls(feedPost.checkin_photo_path ? [feedPost.checkin_photo_path] : []);
 
   const { data: commentRows, error: commentsError } = await supabase
     .from("comments")
@@ -42,7 +44,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
   return (
     <section className="py-5">
       <Link className="text-sm text-zinc-500 hover:text-zinc-200" href="/feed">← Feed</Link>
-      <div className="mt-4"><PostCard post={feedPost} /></div>
+      <div className="mt-4"><PostCard post={feedPost} checkinUrl={feedPost.checkin_photo_path ? checkinUrls[feedPost.checkin_photo_path] : undefined} /></div>
       <CommentComposer postId={id} />
 
       <section className="mt-8" aria-labelledby="comments-heading">

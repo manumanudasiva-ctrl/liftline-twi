@@ -6,10 +6,11 @@ import PostCard from "@/components/feed/PostCard";
 import { loadMoreFeed, type FeedActionState } from "@/app/(app)/feed/actions";
 import type { FeedPost } from "@/components/feed/types";
 
-const initialState: FeedActionState = { ok: false, posts: [] };
+const initialState: FeedActionState = { ok: false, posts: [], checkinUrls: {} };
 
-export default function FeedList({ initialPosts }: { initialPosts: FeedPost[] }) {
+export default function FeedList({ initialPosts, initialCheckinUrls }: { initialPosts: FeedPost[]; initialCheckinUrls: Record<string, string> }) {
   const [posts, setPosts] = useState(initialPosts);
+  const [checkinUrls, setCheckinUrls] = useState(initialCheckinUrls);
   const [hasMore, setHasMore] = useState(initialPosts.length >= 20);
   const [state, action, pending] = useActionState(loadMoreFeed, initialState);
   const handledId = useRef<string | undefined>(undefined);
@@ -23,6 +24,7 @@ export default function FeedList({ initialPosts }: { initialPosts: FeedPost[] })
         return [...current, ...state.posts.filter((post) => !existing.has(post.post_id))];
       });
       setHasMore(state.posts.length === 20);
+      setCheckinUrls((current) => ({ ...current, ...state.checkinUrls }));
     }
   }, [state]);
 
@@ -39,7 +41,7 @@ export default function FeedList({ initialPosts }: { initialPosts: FeedPost[] })
 
   return (
     <div className="space-y-4">
-      {posts.map((post) => <PostCard key={post.post_id} post={post} />)}
+      {posts.map((post) => <PostCard key={post.post_id} post={post} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} />)}
       {state.error && <p className="text-sm text-red-300" role="alert">{state.error}</p>}
       {hasMore && before && (
         <form action={action}>
