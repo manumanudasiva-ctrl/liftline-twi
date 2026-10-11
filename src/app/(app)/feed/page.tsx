@@ -1,10 +1,14 @@
 import Link from "next/link";
 import FeedList from "@/components/feed/FeedList";
+import type { FeedPost } from "@/components/feed/types";
 import { createClient } from "@/lib/supabase/server";
+import { signCheckinUrls } from "@/lib/storage";
 
 export default async function FeedPage() {
   const supabase = await createClient();
   const { data: posts, error } = await supabase.rpc("get_feed", { p_before: new Date().toISOString(), p_limit: 20 });
+  const feedPosts = (posts ?? []) as FeedPost[];
+  const checkinUrls = await signCheckinUrls(feedPosts.map((post) => post.checkin_photo_path ?? ""));
 
   return (
     <section className="py-5">
@@ -21,7 +25,7 @@ export default async function FeedPage() {
       {error ? (
         <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-3 text-sm text-red-200" role="alert">Could not load your feed. Try again.</p>
       ) : (
-        <FeedList initialPosts={posts ?? []} />
+        <FeedList initialPosts={feedPosts} initialCheckinUrls={checkinUrls} />
       )}
     </section>
   );

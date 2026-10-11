@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { FeedPost } from "@/components/feed/types";
+import { formatMadridDate } from "@/lib/dates";
 
 function initials(displayName: string) {
   return displayName
@@ -55,7 +56,7 @@ function postBody(post: FeedPost) {
   return "Gym check-in";
 }
 
-export default function PostCard({ post }: { post: FeedPost }) {
+export default function PostCard({ post, checkinUrl }: { post: FeedPost; checkinUrl?: string }) {
   const isLift = post.kind === "lift" || post.kind === "pr";
 
   return (
@@ -76,6 +77,16 @@ export default function PostCard({ post }: { post: FeedPost }) {
       </div>
 
       {post.kind === "pr" && <div className="mt-4 rounded-xl bg-lime-400 px-3 py-2 text-sm font-bold text-zinc-950">🏆 PR</div>}
+      {post.kind === "checkin" && (
+        <>
+          {checkinUrl && <img className="mt-4 aspect-square w-full rounded-2xl object-cover" src={checkinUrl} alt={`${post.display_name}'s gym check-in`} />}
+          {post.checkin_date && (
+            <span className="mt-4 inline-flex rounded-full bg-lime-400 px-3 py-1 text-xs font-bold text-zinc-950" title="Captured in-app on this date, one per day">
+              ✓ Same-day check-in · {formatMadridDate(post.checkin_date)}
+            </span>
+          )}
+        </>
+      )}
       <p className={`${post.kind === "pr" ? "mt-3" : "mt-4"} text-lg font-semibold text-zinc-100`}>
         {postBody(post)}
       </p>

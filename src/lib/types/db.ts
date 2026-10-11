@@ -159,7 +159,7 @@ export type Database = {
         {
           id?: string;
           user_id?: string;
-          checkin_date: string;
+          checkin_date?: string;
           photo_path: string;
           created_at?: string;
         },
