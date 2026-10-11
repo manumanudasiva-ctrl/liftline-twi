@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import ProgressSection from "@/components/progress/ProgressSection";
 import { createClient } from "@/lib/supabase/server";
 
-type ProfileSummary = {
+export type ProfileSummary = {
   id: string;
   username: string;
   display_name: string;
@@ -88,14 +89,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 
       <section id="progress" className="mt-8 border-t border-zinc-800 pt-6" aria-labelledby="progress-heading">
         <h2 id="progress-heading" className="text-xl font-semibold text-zinc-100">Progress</h2>
-        {summary.is_me || summary.can_view_progress ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/30 p-4 text-sm text-zinc-500">Charts are coming in Layer 2.</div>
-        ) : (
-          <div className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-            <p className="font-medium text-zinc-100">This profile is private</p>
-            <p className="mt-1 text-sm text-zinc-500">Progress is shared only with approved followers.</p>
-          </div>
-        )}
+        <ProgressSection summary={summary} />
       </section>
     </section>
   );
