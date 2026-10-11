@@ -9,7 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --project-id bbbmzhnlilyniyrgtwht > src/lib/types/db.ts",
-    "seed": "tsx --env-file=.env.local scripts/seed.ts"
+    "seed": "tsx --env-file=.env.local scripts/seed.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
