@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ApproveRequestForm, DeclineForm, FollowButton } from "@/components/people/PeopleActions";
 import ProgressSection from "@/components/progress/ProgressSection";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,6 +10,8 @@ export type ProfileSummary = {
   display_name: string;
   bio: string;
   is_me: boolean;
+  my_follow_status: "pending" | "accepted" | null;
+  their_follow_status: "pending" | "accepted" | null;
   followers_count: number;
   following_count: number;
   can_view_progress: boolean;
@@ -65,6 +68,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           <Link className="min-h-11 shrink-0 rounded-xl border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-300 hover:border-lime-400 hover:text-lime-400" href="/settings">
             Edit profile
           </Link>
+        )}
+        {!summary.is_me && summary.their_follow_status === "pending" && (
+          <div className="flex gap-2"><ApproveRequestForm followerId={summary.id} /><DeclineForm followerId={summary.id} /></div>
+        )}
+        {!summary.is_me && (
+          <FollowButton
+            targetId={summary.id}
+            status={summary.my_follow_status}
+          />
         )}
       </div>
 

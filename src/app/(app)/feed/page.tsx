@@ -1,5 +1,28 @@
-import ComingSoon from "@/components/ComingSoon";
+import Link from "next/link";
+import FeedList from "@/components/feed/FeedList";
+import { createClient } from "@/lib/supabase/server";
 
-export default function FeedPage() {
-  return <ComingSoon title="Your feed" />;
+export default async function FeedPage() {
+  const supabase = await createClient();
+  const { data: posts, error } = await supabase.rpc("get_feed", { p_before: new Date().toISOString(), p_limit: 20 });
+
+  return (
+    <section className="py-5">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-lime-400">LiftLine</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">Your feed</h1>
+        </div>
+        <Link className="min-h-11 rounded-xl border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-300 hover:border-lime-400 hover:text-lime-400" href="/people">
+          People
+        </Link>
+      </div>
+
+      {error ? (
+        <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-3 text-sm text-red-200" role="alert">Could not load your feed. Try again.</p>
+      ) : (
+        <FeedList initialPosts={posts ?? []} />
+      )}
+    </section>
+  );
 }
