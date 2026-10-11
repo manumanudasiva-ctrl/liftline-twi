@@ -10,6 +10,7 @@ export type LogActionState = {
   error?: string;
   isPR?: boolean;
   e1rm?: number;
+  submitId?: string;
 };
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.");
@@ -119,7 +120,7 @@ export async function createLiftLog(_previousState: LogActionState, formData: Fo
   }
 
   revalidateLogs();
-  return { ok: true, isPR, e1rm };
+  return { ok: true, isPR, e1rm, submitId: crypto.randomUUID() };
 }
 
 export async function upsertBodyLog(_previousState: LogActionState, formData: FormData): Promise<LogActionState> {
@@ -184,7 +185,7 @@ export async function upsertBodyLog(_previousState: LogActionState, formData: Fo
   }
 
   revalidateLogs();
-  return { ok: true };
+  return { ok: true, submitId: crypto.randomUUID() };
 }
 
 const deleteSchema = z.object({

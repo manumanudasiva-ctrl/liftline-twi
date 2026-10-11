@@ -35,6 +35,8 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
   const [toast, setToast] = useState<string | null>(null);
   const liftFormRef = useRef<HTMLFormElement>(null);
   const bodyFormRef = useRef<HTMLFormElement>(null);
+  const handledLiftId = useRef<string | undefined>(undefined);
+  const handledBodyId = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     const savedExercise = window.localStorage.getItem("liftline:last-exercise");
@@ -44,19 +46,19 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
   }, [exercises]);
 
   useEffect(() => {
-    if (!liftState.ok) return;
+    if (!liftState.ok || !liftState.submitId || handledLiftId.current === liftState.submitId) return;
+    handledLiftId.current = liftState.submitId;
     liftFormRef.current?.reset();
     setLiftWeight("20");
     setSelectedExercise((current) => current || String(exercises[0]?.id ?? ""));
-    const timeout = window.setTimeout(() => setToast(liftState.isPR ? `New PR 🏆 e1RM ${liftState.e1rm?.toFixed(1)} kg` : "Lift logged."), 0);
-    return () => window.clearTimeout(timeout);
+    setToast(liftState.isPR ? `New PR 🏆 e1RM ${liftState.e1rm?.toFixed(1)} kg` : "Lift logged.");
   }, [exercises, liftState]);
 
   useEffect(() => {
-    if (!bodyState.ok) return;
+    if (!bodyState.ok || !bodyState.submitId || handledBodyId.current === bodyState.submitId) return;
+    handledBodyId.current = bodyState.submitId;
     bodyFormRef.current?.reset();
-    const timeout = window.setTimeout(() => setToast("Bodyweight saved."), 0);
-    return () => window.clearTimeout(timeout);
+    setToast("Bodyweight saved.");
   }, [bodyState]);
 
   useEffect(() => {
