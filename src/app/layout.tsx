@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "LiftLine",
   description: "Progress, not likes.",
-  icons: { icon: "/icons/icon-192.png", apple: "/apple-touch-icon.png" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: {
     capable: true,
     title: "LiftLine",
