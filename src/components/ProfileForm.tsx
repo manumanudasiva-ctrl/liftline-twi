@@ -23,16 +23,16 @@ type ProfileFormProps = {
 const initialState: ProfileFormState = {};
 
 const inputClass =
-  "mt-2 min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-base text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30";
+  "mt-2 min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-base text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30";
 
 export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
   const [state, formAction, isPending] = useActionState(saveProfile, initialState);
 
   return (
-    <form action={formAction} className="space-y-8">
+    <form action={formAction} className="space-y-4">
       <input type="hidden" name="mode" value={mode} />
 
-      <section aria-labelledby="identity-heading" className="space-y-4">
+      <section aria-labelledby="identity-heading" className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-5">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-lime-400">01</p>
           <h2 id="identity-heading" className="mt-1 text-xl font-semibold text-zinc-100">
@@ -73,7 +73,7 @@ export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
         </label>
       </section>
 
-      <section aria-labelledby="goal-heading" className="space-y-4">
+      <section aria-labelledby="goal-heading" className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-5">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-lime-400">02</p>
           <h2 id="goal-heading" className="mt-1 text-xl font-semibold text-zinc-100">
@@ -129,7 +129,7 @@ export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
         </div>
       </section>
 
-      <section aria-labelledby="privacy-heading" className="space-y-4">
+      <section aria-labelledby="privacy-heading" className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 sm:p-5">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-lime-400">03</p>
           <h2 id="privacy-heading" className="mt-1 text-xl font-semibold text-zinc-100">
@@ -140,7 +140,7 @@ export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
 
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium text-zinc-200">Who can see your progress?</legend>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 transition has-[:checked]:border-lime-400/60 has-[:checked]:bg-lime-400/5">
             <input
               className="h-4 w-4 accent-lime-400"
               type="radio"
@@ -153,7 +153,7 @@ export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
               <span className="block text-xs text-zinc-500">Your default privacy setting.</span>
             </span>
           </label>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 transition has-[:checked]:border-lime-400/60 has-[:checked]:bg-lime-400/5">
             <input
               className="h-4 w-4 accent-lime-400"
               type="radio"
@@ -168,9 +168,9 @@ export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
           </label>
         </fieldset>
 
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-3">
+        <label className="group flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-3 transition has-[:checked]:border-lime-400/60 has-[:checked]:bg-lime-400/5">
           <input
-            className="mt-1 h-4 w-4 accent-lime-400"
+            className="peer sr-only"
             type="checkbox"
             name="hide_absolute_kg"
             defaultChecked={initialValues.hide_absolute_kg}
@@ -178,6 +178,9 @@ export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
           <span>
             <span className="block text-sm font-medium text-zinc-100">Hide absolute kg from others</span>
             <span className="block text-xs text-zinc-500">Others see % progress and ×bodyweight instead.</span>
+          </span>
+          <span className="relative h-6 w-11 shrink-0 rounded-full bg-zinc-700 transition peer-checked:bg-lime-400 peer-focus-visible:ring-2 peer-focus-visible:ring-lime-400/50" aria-hidden="true">
+            <span className="absolute left-1 top-1 h-4 w-4 rounded-full bg-zinc-300 transition-transform group-has-[:checked]:translate-x-5 group-has-[:checked]:bg-zinc-950" />
           </span>
         </label>
       </section>
