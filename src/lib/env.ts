@@ -10,9 +10,9 @@ const serverEnvSchema = publicEnvSchema.extend({
 });
 
 const aiEnvSchema = z.object({
-  AI_PROVIDER: z.enum(["openai", "anthropic"]),
-  AI_API_KEY: z.string().min(1),
-  AI_MODEL: z.string().min(1),
+  AI_PROVIDER: z.enum(["openai", "anthropic"]).default("openai"),
+  AI_API_KEY: z.string().min(1).optional(),
+  AI_MODEL: z.string().min(1).optional(),
   APP_TIMEZONE: z.string().default("Europe/Madrid"),
 });
 

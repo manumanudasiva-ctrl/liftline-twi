@@ -61,6 +61,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
     ? await supabase.from("checkins").select("checkin_date").eq("user_id", summary.id).gte("checkin_date", firstDay).lte("checkin_date", today)
     : { data: [] };
   const checkinDates = new Set((checkinRows ?? []).map((row) => row.checkin_date));
+  const { data: latestCard } = summary.is_me
+    ? await supabase.from("weekly_cards").select("bullets, acknowledged_at").order("created_at", { ascending: false }).limit(1).maybeSingle()
+    : { data: null };
+  const firstBullet = latestCard?.acknowledged_at && Array.isArray(latestCard.bullets) && latestCard.bullets[0] && typeof latestCard.bullets[0] === "object" && "text" in latestCard.bullets[0]
+    ? String((latestCard.bullets[0] as { text: unknown }).text)
+    : null;
 
   return (
     <section className="py-5">
@@ -128,6 +134,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           </div>
           <p className="mt-2 text-lg font-medium text-zinc-100">{summary.goal_text}</p>
         </div>
+      )}
+
+      {summary.is_me && latestCard && (
+        <Link className="mt-6 block rounded-2xl border border-lime-400/30 bg-lime-400/5 p-4 hover:border-lime-400/60" href="/insights">
+          <p className="text-sm font-semibold text-lime-300">Your weekly card</p>
+          <p className="mt-2 text-sm text-zinc-300">{firstBullet ?? "Your latest card is ready to review."}</p>
+        </Link>
       )}
 
       <section id="progress" className="mt-8 border-t border-zinc-800 pt-6" aria-labelledby="progress-heading">

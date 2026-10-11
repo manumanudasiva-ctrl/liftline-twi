@@ -14,6 +14,7 @@ const navItems = [
   { label: "Log", href: "/log", icon: "+" },
   { label: "Check-in", href: "/checkin", icon: "✓" },
   { label: "Compare", href: "/compare", icon: "↕" },
+  { label: "Insights", href: "/insights", icon: "✦" },
 ] as const;
 
 export default function AppShell({ children, username }: AppShellProps) {
@@ -34,7 +35,7 @@ export default function AppShell({ children, username }: AppShellProps) {
       <main className="mx-auto w-full max-w-[480px] px-4 pb-28">{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur" aria-label="Main navigation">
-        <div className="mx-auto grid max-w-[480px] grid-cols-5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+        <div className="mx-auto grid max-w-[480px] grid-cols-6 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
           {[...navItems, { label: "Me", href: meHref, icon: "●" }].map((item) => {
             const isActive = pathname === item.href || (item.label === "Me" && pathname.startsWith("/u/"));
             return (
