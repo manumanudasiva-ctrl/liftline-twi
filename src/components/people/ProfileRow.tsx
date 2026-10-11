@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ApproveRequestForm, FollowButton } from "@/components/people/PeopleActions";
+import { ApproveRequestForm, DeclineForm, FollowButton } from "@/components/people/PeopleActions";
 
 export type Person = { id: string; username: string; display_name: string };
 
@@ -11,7 +11,7 @@ export default function ProfileRow({ person, status, incomingPending = false }: 
         <Link className="block truncate font-medium text-zinc-100 hover:text-lime-400" href={`/u/${person.username}`}>{person.display_name}</Link>
         <p className="truncate text-xs text-zinc-500">@{person.username}</p>
       </div>
-      {incomingPending ? <ApproveRequestForm followerId={person.id} /> : <FollowButton targetId={person.id} status={status} />}
+      <div className="flex shrink-0 flex-wrap justify-end gap-2">{incomingPending && <><ApproveRequestForm followerId={person.id} /><DeclineForm followerId={person.id} /></>}<FollowButton targetId={person.id} status={status} /></div>
     </li>
   );
 }

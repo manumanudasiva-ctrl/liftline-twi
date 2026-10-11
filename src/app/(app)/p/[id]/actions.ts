@@ -10,7 +10,7 @@ export type CommentActionState = {
   submitId?: string;
 };
 
-const tagSchema = z.enum(["form_tip", "encouragement", "nutrition_idea"]);
+const tagSchema = z.enum(["form_tip", "encouragement", "nutrition_idea"], { errorMap: () => ({ message: "Pick a tag: form tip, encouragement, or nutrition idea." }) });
 const commentSchema = z.object({
   post_id: z.string().uuid("That post is not valid."),
   tag: tagSchema,

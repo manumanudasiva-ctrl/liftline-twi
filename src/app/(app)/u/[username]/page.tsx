@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ApproveRequestForm, FollowButton } from "@/components/people/PeopleActions";
+import { ApproveRequestForm, DeclineForm, FollowButton } from "@/components/people/PeopleActions";
 import ProgressSection from "@/components/progress/ProgressSection";
 import { createClient } from "@/lib/supabase/server";
 
@@ -70,9 +70,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           </Link>
         )}
         {!summary.is_me && summary.their_follow_status === "pending" && (
-          <ApproveRequestForm followerId={summary.id} />
+          <div className="flex gap-2"><ApproveRequestForm followerId={summary.id} /><DeclineForm followerId={summary.id} /></div>
         )}
-        {!summary.is_me && summary.their_follow_status !== "pending" && (
+        {!summary.is_me && (
           <FollowButton
             targetId={summary.id}
             status={summary.my_follow_status}

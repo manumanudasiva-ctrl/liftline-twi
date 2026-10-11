@@ -10,7 +10,7 @@ const initialState: FeedActionState = { ok: false, posts: [] };
 
 export default function FeedList({ initialPosts }: { initialPosts: FeedPost[] }) {
   const [posts, setPosts] = useState(initialPosts);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(initialPosts.length >= 20);
   const [state, action, pending] = useActionState(loadMoreFeed, initialState);
   const handledId = useRef<string | undefined>(undefined);
 
