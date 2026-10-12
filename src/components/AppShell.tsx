@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { BarChart3, Camera, Dumbbell, House, Settings, UserRound } from "lucide-react";
 
 type AppShellProps = {
   children: ReactNode;
@@ -10,11 +11,10 @@ type AppShellProps = {
 };
 
 const navItems = [
-  { label: "Feed", href: "/feed", icon: "◉" },
-  { label: "Log", href: "/log", icon: "+" },
-  { label: "Check-in", href: "/checkin", icon: "✓" },
-  { label: "Compare", href: "/compare", icon: "↕" },
-  { label: "Insights", href: "/insights", icon: "✦" },
+  { label: "Feed", href: "/feed", icon: House },
+  { label: "Log", href: "/log", icon: Dumbbell },
+  { label: "Check-in", href: "/checkin", icon: Camera },
+  { label: "Compare", href: "/compare", icon: BarChart3 },
 ] as const;
 
 export default function AppShell({ children, username }: AppShellProps) {
@@ -24,20 +24,22 @@ export default function AppShell({ children, username }: AppShellProps) {
   return (
     <div className="min-h-screen bg-zinc-950">
       <header className="mx-auto flex w-full max-w-[480px] items-center justify-between px-4 pb-3 pt-5">
-        <Link className="text-lg font-semibold tracking-tight text-zinc-100" href="/feed">
+        <Link className="text-xl font-black tracking-[-0.04em] text-zinc-100" href="/feed">
           Lift<span className="text-lime-400">Line</span>
         </Link>
-        <Link className="min-h-11 rounded-lg px-3 py-2 text-sm text-zinc-400 hover:text-zinc-100" href="/settings">
-          Settings
+        <Link className="flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm text-zinc-400 hover:text-zinc-100" href="/settings">
+          <Settings size={17} aria-hidden="true" />
+          <span className="sr-only">Settings</span>
         </Link>
       </header>
 
       <main className="mx-auto w-full max-w-[480px] px-4 pb-28">{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur" aria-label="Main navigation">
-        <div className="mx-auto grid max-w-[480px] grid-cols-6 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-          {[...navItems, { label: "Me", href: meHref, icon: "●" }].map((item) => {
+        <div className="mx-auto grid max-w-[480px] grid-cols-5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+          {[...navItems, { label: "Me", href: meHref, icon: UserRound }].map((item) => {
             const isActive = pathname === item.href || (item.label === "Me" && pathname.startsWith("/u/"));
+            const Icon = item.icon;
             return (
               <Link
                 className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs font-medium transition ${isActive ? "text-lime-400" : "text-zinc-500 hover:text-zinc-200"}`}
@@ -45,9 +47,7 @@ export default function AppShell({ children, username }: AppShellProps) {
                 key={item.label}
                 aria-current={isActive ? "page" : undefined}
               >
-                <span className="text-base leading-5" aria-hidden="true">
-                  {item.icon}
-                </span>
+                <Icon size={20} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, MessageCircle } from "lucide-react";
 import CommentComposer from "@/components/feed/CommentComposer";
 import DeleteCommentButton from "@/components/feed/DeleteCommentButton";
 import PostCard from "@/components/feed/PostCard";
@@ -43,16 +44,28 @@ export default async function PostPage({ params, searchParams }: { params: Promi
 
   return (
     <section className="py-5">
-      <Link className="text-sm text-zinc-500 hover:text-zinc-200" href="/feed">← Feed</Link>
-      <div className="mt-4"><PostCard post={feedPost} checkinUrl={feedPost.checkin_photo_path ? checkinUrls[feedPost.checkin_photo_path] : undefined} /></div>
+      <Link className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100" href="/feed">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Feed
+      </Link>
+      <div className="mt-4 space-y-3">
+        <div className="flex items-center gap-2 px-1">
+          <MessageCircle className="text-lime-400" size={16} aria-hidden="true" />
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Training post</p>
+        </div>
+        <PostCard post={feedPost} checkinUrl={feedPost.checkin_photo_path ? checkinUrls[feedPost.checkin_photo_path] : undefined} />
+      </div>
       <CommentComposer postId={id} />
 
       <section className="mt-8" aria-labelledby="comments-heading">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-zinc-100" id="comments-heading">Feedback</h2>
-          <span className="text-sm text-zinc-500">{comments.length}</span>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Community notes</p>
+            <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] text-zinc-100" id="comments-heading">Feedback</h2>
+          </div>
+          <span className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-sm font-bold text-zinc-400">{comments.length}</span>
         </div>
-        <nav className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Filter feedback">
+        <nav className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Filter feedback">
           <TagFilterLink id={id} label="All" active={!selectedTag} />
           <TagFilterLink id={id} label="Form tips" tag="form_tip" active={selectedTag === "form_tip"} />
           <TagFilterLink id={id} label="Encouragement" tag="encouragement" active={selectedTag === "encouragement"} />
@@ -65,7 +78,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
               const author = authorsById.get(comment.author_id);
               const canDelete = comment.author_id === user?.id || feedPost.author_id === user?.id;
               return (
-                <li className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4" key={comment.id}>
+                <li className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4" key={comment.id}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-medium text-zinc-100">{author?.display_name ?? "LiftLine member"}</p>
@@ -87,5 +100,5 @@ export default async function PostPage({ params, searchParams }: { params: Promi
 
 function TagFilterLink({ id, label, tag, active }: { id: string; label: string; tag?: CommentTag; active: boolean }) {
   const href = tag ? `/p/${id}?tag=${tag}` : `/p/${id}`;
-  return <Link className={`whitespace-nowrap rounded-full border px-3 py-2 text-xs font-medium ${active ? "border-lime-400 bg-lime-400/10 text-lime-300" : "border-zinc-700 text-zinc-400 hover:border-zinc-500"}`} href={href}>{label}</Link>;
+  return <Link className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition ${active ? "border-lime-400 bg-lime-400/10 text-lime-300" : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"}`} href={href}>{label}</Link>;
 }

@@ -14,10 +14,12 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   return (
     <section className="py-5">
-      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-lime-400">Compare</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-100">Your circle</h1>
-      <p className="mt-3 text-zinc-400">Mutual follows only. Not a leaderboard.</p>
-      {error ? <p className="mt-6 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-3 text-sm text-red-200" role="alert">Could not load your comparison. Try again.</p> : <CompareView rows={rows} initialMetric={metric} />}
+      <div className="mb-7">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Compare</p>
+        <h1 className="mt-2 text-3xl font-black tracking-[-0.04em] text-zinc-100">Your circle</h1>
+        <p className="mt-2 text-sm leading-6 text-zinc-400">Mutual follows only. Not a leaderboard.</p>
+      </div>
+      {error ? <p className="rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-4 text-sm text-red-200" role="alert">Could not load your comparison. Try again.</p> : <CompareView rows={rows} initialMetric={metric} />}
     </section>
   );
 }

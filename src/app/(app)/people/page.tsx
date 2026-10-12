@@ -65,7 +65,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
       {query && (
         <PeopleSection title="Search results">
-          {searchPeople.length === 0 ? <p className="text-sm text-zinc-500">No people found.</p> : searchPeople.map((person) => {
+          {searchPeople.length === 0 ? <li className="px-1 py-4 text-sm text-zinc-500">No people found. Try another name.</li> : searchPeople.map((person) => {
             const relation = relationFor(person.id);
             return <ProfileRow key={person.id} person={person} status={relation?.status ?? null} incomingPending={incomingFor(person.id)} />;
           })}
@@ -73,7 +73,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       )}
 
       <PeopleSection title="Requests" count={requests.length}>
-        {requests.length === 0 ? <p className="text-sm text-zinc-500">No pending requests.</p> : requests.map((relation) => {
+        {requests.length === 0 ? <p className="px-1 py-4 text-sm text-zinc-500">No pending requests. Search for a training partner to grow your circle.</p> : requests.map((relation) => {
           const person = profile(relation.follower_id);
           if (!person) return null;
           return (
@@ -86,7 +86,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </PeopleSection>
 
       <PeopleSection title="Following" count={following.length}>
-        {following.length === 0 ? <p className="text-sm text-zinc-500">You are not following anyone yet.</p> : following.map((relation) => {
+        {following.length === 0 ? <li className="px-1 py-4 text-sm text-zinc-500">Your circle is empty. Use the search above to find someone to follow.</li> : following.map((relation) => {
           const person = profile(relation.followee_id);
           if (!person) return null;
           return <ProfileRow key={person.id} person={person} status="accepted" />;
@@ -94,7 +94,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </PeopleSection>
 
       <PeopleSection title="Followers" count={followers.length}>
-        {followers.length === 0 ? <p className="text-sm text-zinc-500">No accepted followers yet.</p> : followers.map((relation) => {
+        {followers.length === 0 ? <li className="px-1 py-4 text-sm text-zinc-500">No accepted followers yet. Keep showing up and share your progress when ready.</li> : followers.map((relation) => {
           const person = profile(relation.follower_id);
           if (!person) return null;
           return (

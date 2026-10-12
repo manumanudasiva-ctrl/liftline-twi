@@ -40,9 +40,9 @@ export default async function SettingsPage() {
   return (
     <section className="py-5">
       <div className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-lime-400">Profile settings</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-100">Control your profile.</h1>
-        <p className="mt-3 text-zinc-400">Your privacy choices are yours to change.</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Profile settings</p>
+        <h1 className="mt-2 text-3xl font-black tracking-[-0.04em] text-zinc-100">Control your profile.</h1>
+        <p className="mt-2 text-sm leading-6 text-zinc-400">Your privacy choices are yours to change.</p>
       </div>
       <ProfileForm initialValues={initialValues} mode="settings" />
       <form action="/auth/signout" method="post" className="mt-4">

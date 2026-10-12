@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ArrowRight, Users } from "lucide-react";
+import Link from "next/link";
 import type { Database } from "@/lib/types/db";
 
 type ComparisonRow = Database["public"]["Functions"]["get_pr_comparison"]["Returns"][number];
@@ -41,10 +43,10 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
 
   return (
     <>
-      <div className="mt-6 flex rounded-xl bg-zinc-900 p-1" role="tablist" aria-label="Comparison metric">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-zinc-800 bg-zinc-900 p-1.5" role="tablist" aria-label="Comparison metric">
         {metrics.map((item) => (
           <button
-            className={`min-h-11 flex-1 rounded-lg px-2 text-sm font-semibold ${metric === item.value ? "bg-lime-400 text-zinc-950" : "text-zinc-400 hover:text-zinc-100"}`}
+            className={`min-h-11 rounded-xl px-2 text-xs font-bold transition sm:text-sm ${metric === item.value ? "bg-lime-400 text-zinc-950" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"}`}
             key={item.value}
             type="button"
             role="tab"
@@ -57,9 +59,13 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
       </div>
 
       {!hasFriend ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-zinc-700 px-4 py-10 text-center">
-          <p className="text-zinc-300">Compare unlocks when you and a friend follow each other.</p>
-          <a className="mt-3 inline-block font-semibold text-lime-400 hover:text-lime-300" href="/people">Find training partners →</a>
+        <div className="mt-6 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/60 px-4 py-10 text-center">
+          <Users className="mx-auto text-zinc-600" size={28} strokeWidth={1.8} aria-hidden="true" />
+          <p className="mt-4 font-semibold text-zinc-200">Compare unlocks when you and a friend follow each other.</p>
+          <Link className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-lime-400 px-4 text-sm font-bold text-zinc-950 hover:bg-lime-300" href="/people">
+            Find training partners
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       ) : (
         <div className="mt-6 space-y-4">
@@ -70,20 +76,21 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
             const max = Math.max(...exerciseRows.map((row) => metricValue(row, metric) ?? 0), 0);
 
             return (
-              <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4" key={exerciseId}>
-                <h2 className="text-lg font-semibold text-zinc-100">{exerciseName}</h2>
+              <section className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4" key={exerciseId}>
+                <h2 className="text-lg font-bold text-zinc-100">{exerciseName}</h2>
                 <div className="mt-4 space-y-4">
                   {exerciseRows.map((row) => {
                     const value = metricValue(row, metric);
+                    const isHidden = metric === "best_e1rm_kg" && row.kg_hidden && !row.is_me;
                     const width = value !== null && max > 0 ? Math.max(4, (Number(value) / max) * 100) : 0;
                     return (
-                      <div key={row.user_id}>
-                        <div className="flex items-center justify-between gap-3 text-sm">
-                          <span className={row.is_me ? "font-bold text-lime-300" : "text-zinc-300"}>{row.is_me ? "You" : row.display_name}</span>
-                          <span className="text-zinc-300">{displayValue(row, metric)}</span>
+                      <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-3" key={row.user_id}>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className={row.is_me ? "font-bold text-lime-300" : "font-semibold text-zinc-200"}>{row.is_me ? "You" : row.display_name}</span>
+                          <span className={isHidden ? "rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs font-semibold text-zinc-600" : "text-base font-black text-zinc-100"}>{displayValue(row, metric)}</span>
                         </div>
-                        <div className="mt-2 h-2 rounded-full bg-zinc-800" aria-hidden="true">
-                          <div className="h-2 rounded-full bg-lime-400" style={{ width: `${width}%` }} />
+                        <div className="mt-3 h-2 rounded-full bg-zinc-800" aria-hidden="true">
+                          <div className={`h-2 rounded-full ${isHidden ? "bg-zinc-800" : "bg-lime-400"}`} style={{ width: `${isHidden ? 0 : width}%` }} />
                         </div>
                       </div>
                     );

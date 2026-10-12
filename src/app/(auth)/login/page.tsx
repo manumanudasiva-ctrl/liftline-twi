@@ -59,11 +59,11 @@ export default function LoginPage() {
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[480px] flex-col justify-center">
         <div className="mb-8">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-lime-400">LiftLine</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-zinc-100">Progress, not likes.</h1>
+          <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] text-zinc-100">LiftLine — progress, not likes.</h1>
           <p className="mt-3 max-w-sm text-zinc-400">Keep your training goals, progress and privacy in one place.</p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 shadow-2xl shadow-black/20 sm:p-6">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 shadow-2xl shadow-black/30 sm:p-6">
           <div className="grid grid-cols-2 rounded-xl bg-zinc-950 p-1" role="tablist" aria-label="Authentication mode">
             <button
               className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${mode === "signin" ? "bg-zinc-800 text-zinc-100" : "text-zinc-500 hover:text-zinc-200"}`}
