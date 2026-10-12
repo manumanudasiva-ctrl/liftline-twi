@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { ArrowRight, Users } from "lucide-react";
 import Link from "next/link";
 import type { Database } from "@/lib/types/db";
+import { initials } from "@/lib/initials";
 
 type ComparisonRow = Database["public"]["Functions"]["get_pr_comparison"]["Returns"][number];
 type Metric = "bw_ratio" | "progress_pct" | "best_e1rm_kg";
@@ -31,9 +32,6 @@ function displayValue(row: ComparisonRow, metric: Metric) {
   return `${Number(value).toFixed(1)} kg`;
 }
 
-function initials(displayName: string) {
-  return displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "L";
-}
 
 function CompareAvatar({ name, label }: { name: string; label: string }) {
   return (

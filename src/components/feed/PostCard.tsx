@@ -2,15 +2,8 @@ import Link from "next/link";
 import type { FeedCommenters, FeedPost } from "@/components/feed/types";
 import { formatMadridDate, formatMadridDateTime } from "@/lib/dates";
 import TagChip, { type CommentTag } from "@/components/feed/TagChip";
+import { initials } from "@/lib/initials";
 
-function initials(displayName: string) {
-  return displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "L";
-}
 
 function relativeTime(value: string) {
   const seconds = Math.round((new Date(value).getTime() - Date.now()) / 1000);
@@ -61,7 +54,7 @@ export default function PostCard({ post, checkinUrl, commentTags = [], tagCommen
   const isLift = post.kind === "lift" || post.kind === "pr";
 
   return (
-    <article className="press-scale rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-xl shadow-black/10 transition-transform active:scale-[0.97]">
+    <article className="press-scale rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-xl shadow-black/10">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lime-400 text-sm font-bold text-zinc-950" aria-label={`${post.display_name} initials`}>
           {initials(post.display_name)}

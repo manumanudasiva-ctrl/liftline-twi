@@ -7,6 +7,7 @@ import ProgressSection from "@/components/progress/ProgressSection";
 import { createClient } from "@/lib/supabase/server";
 import { todayMadrid } from "@/lib/dates";
 import type { Database } from "@/lib/types/db";
+import { initials } from "@/lib/initials";
 
 export type ProfileSummary = {
   id: string;
@@ -26,14 +27,6 @@ export type ProfileSummary = {
   checked_in_today: boolean | null;
 };
 
-function initials(displayName: string) {
-  return displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "L";
-}
 
 function goalLabel(goalType: string | null) {
   return goalType ? goalType.replace("_", " ") : "Goal";

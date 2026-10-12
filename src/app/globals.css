@@ -139,6 +139,10 @@ button:not(:disabled) {
   transition-duration: 150ms;
 }
 
+.press-scale {
+  transition: transform 150ms;
+}
+
 button:not(:disabled):active,
 .press-scale:active {
   transform: scale(0.97);

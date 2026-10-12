@@ -39,7 +39,7 @@ export default function AppShell({ children, username }: AppShellProps) {
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur" aria-label="Main navigation">
         <div className="relative mx-auto grid max-w-[480px] grid-cols-5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-          <span className="nav-pill pointer-events-none absolute left-2 top-2 h-11 w-[calc((100%-1rem)/5)] rounded-xl bg-lime-400/10 transition-transform duration-300" data-testid="nav-pill" style={{ transform: `translateX(${Math.max(activeIndex, 0) * 100}%)` }} aria-hidden="true" />
+          <span className={`nav-pill pointer-events-none absolute left-2 top-2 h-11 w-[calc((100%-1rem)/5)] rounded-xl bg-lime-400/10 transition-[transform,opacity] duration-300 ${activeIndex < 0 ? "opacity-0" : "opacity-100"}`} data-testid="nav-pill" style={{ transform: `translateX(${Math.max(activeIndex, 0) * 100}%)` }} aria-hidden="true" />
           {allNavItems.map((item) => {
             const isActive = pathname === item.href || (item.label === "Me" && pathname.startsWith("/u/"));
             const Icon = item.icon;
