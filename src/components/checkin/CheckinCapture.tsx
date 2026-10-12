@@ -49,12 +49,14 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
   const [sharing, setSharing] = useState(defaultVisibility === "followers");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [showFlash, setShowFlash] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const photoPathRef = useRef<HTMLInputElement>(null);
   const captionRef = useRef<HTMLInputElement>(null);
   const visibilityRef = useRef<HTMLInputElement>(null);
   const allowNativeSubmit = useRef(false);
   const handledSubmitId = useRef<string | undefined>(undefined);
+  const flashTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (!file) {
@@ -114,6 +116,15 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
     }
   };
 
+  const triggerCaptureFeedback = () => {
+    setShowFlash(true);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      navigator.vibrate?.(30);
+    }
+    if (flashTimer.current) window.clearTimeout(flashTimer.current);
+    flashTimer.current = window.setTimeout(() => setShowFlash(false), 180);
+  };
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     if (allowNativeSubmit.current) {
       allowNativeSubmit.current = false;
@@ -139,12 +150,18 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
           onChange={(event) => {
             setFile(event.target.files?.[0] ?? null);
             setUploadError(null);
+            if (event.target.files?.[0]) triggerCaptureFeedback();
           }}
           disabled={busy}
         />
       </div>
 
-      {previewUrl && <img className="aspect-square w-full rounded-2xl object-cover" src={previewUrl} alt="Selected check-in preview" />}
+      {previewUrl && (
+        <div className="relative overflow-hidden rounded-2xl">
+          <img key={previewUrl} className="checkin-thumbnail-in aspect-square w-full rounded-2xl object-cover" src={previewUrl} alt="Selected check-in preview" />
+          {showFlash && <div className="checkin-flash-overlay pointer-events-none absolute inset-0 bg-white" data-testid="checkin-flash" aria-hidden="true" />}
+        </div>
+      )}
 
       <label className="block text-sm font-medium text-zinc-200" htmlFor="checkin-caption">
         Caption <span className="font-normal text-zinc-500">(optional)</span>

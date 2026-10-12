@@ -47,6 +47,48 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+@keyframes liftline-pr-glow {
+  0%, 100% { box-shadow: 0 0 0 rgb(163 230 53 / 0); }
+  50% { box-shadow: 0 0 34px rgb(163 230 53 / 0.3); }
+}
+
+@keyframes liftline-streak-flicker {
+  0%, 100% { transform: rotate(-4deg) scale(1); filter: saturate(1); }
+  50% { transform: rotate(4deg) scale(1.12); filter: saturate(1.35); }
+}
+
+@keyframes liftline-tag-pop {
+  0% { opacity: 0; transform: scale(0.8); }
+  70% { transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes liftline-checkin-flash {
+  0% { opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@keyframes liftline-thumbnail-in {
+  0% { opacity: 0; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.pr-celebration-glow { animation: liftline-pr-glow 1.8s ease-in-out 2; }
+.streak-flame { animation: liftline-streak-flicker 1.1s ease-in-out infinite; transform-origin: 50% 85%; }
+.tag-chip-pop { animation: liftline-tag-pop 260ms ease-out both; }
+.checkin-flash-overlay { animation: liftline-checkin-flash 180ms ease-out both; }
+.checkin-thumbnail-in { animation: liftline-thumbnail-in 280ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @keyframes skeleton-shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
