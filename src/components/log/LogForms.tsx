@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createLiftLog, upsertBodyLog, type LogActionState } from "@/app/(app)/log/actions";
+import PRCelebration from "@/components/log/PRCelebration";
 
 type Exercise = { id: number; name: string };
 
@@ -10,6 +11,7 @@ type LogFormsProps = {
   activeTab: "lift" | "bodyweight";
   exercises: Exercise[];
   defaultVisibility: "private" | "followers";
+  hideAbsoluteKg: boolean;
   today: string;
 };
 
@@ -27,7 +29,7 @@ function ErrorMessage({ error }: { error?: string }) {
   );
 }
 
-export default function LogForms({ activeTab, exercises, defaultVisibility, today }: LogFormsProps) {
+export default function LogForms({ activeTab, exercises, defaultVisibility, hideAbsoluteKg, today }: LogFormsProps) {
   const [liftState, liftAction, liftPending] = useActionState(createLiftLog, initialState);
   const [bodyState, bodyAction, bodyPending] = useActionState(upsertBodyLog, initialState);
   const [selectedExercise, setSelectedExercise] = useState(String(exercises[0]?.id ?? ""));
@@ -51,8 +53,8 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
     liftFormRef.current?.reset();
     setLiftWeight("20");
     setSelectedExercise((current) => current || String(exercises[0]?.id ?? ""));
-    setToast(liftState.isPR ? `New PR 🏆 e1RM ${liftState.e1rm?.toFixed(1)} kg` : "Lift logged.");
-  }, [exercises, liftState]);
+    setToast(liftState.isPR ? (hideAbsoluteKg ? "New PR 🏆" : `New PR 🏆 e1RM ${liftState.e1rm?.toFixed(1)} kg`) : "Lift logged.");
+  }, [exercises, hideAbsoluteKg, liftState]);
 
   useEffect(() => {
     if (!bodyState.ok || !bodyState.submitId || handledBodyId.current === bodyState.submitId) return;
@@ -77,9 +79,19 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
     setLiftWeight(String(Math.min(600, Math.max(0, Math.round((current + delta) * 10) / 10))));
   };
 
+  const selectedExerciseName = exercises.find((exercise) => String(exercise.id) === selectedExercise)?.name ?? "Lift";
+
   return (
     <>
       {toast && <div className="fixed inset-x-4 top-4 z-50 mx-auto max-w-[448px] rounded-xl border border-lime-400/40 bg-zinc-900 px-4 py-3 text-sm font-semibold text-lime-300 shadow-2xl" role="status">{toast}</div>}
+      {activeTab === "lift" && liftState.ok && liftState.isPR && (
+        <PRCelebration
+          celebrationId={liftState.submitId}
+          exerciseName={selectedExerciseName}
+          e1rm={liftState.e1rm}
+          hideAbsoluteKg={hideAbsoluteKg}
+        />
+      )}
       <div className="flex rounded-xl bg-zinc-900 p-1" role="tablist" aria-label="Log type">
         <Link
           className={`flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition ${activeTab === "lift" ? "bg-lime-400 text-zinc-950" : "text-zinc-400 hover:text-zinc-100"}`}
@@ -161,7 +173,7 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
           <button className="min-h-12 w-full rounded-xl bg-lime-400 px-4 font-semibold text-zinc-950 transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={liftPending || exercises.length === 0}>
             {liftPending ? "Saving…" : "Log lift"}
           </button>
-          {liftState.ok && <p className="text-center text-sm text-lime-300" role="status">{liftState.isPR ? `New PR 🏆 e1RM ${liftState.e1rm?.toFixed(1)} kg` : "Lift logged."}</p>}
+          {liftState.ok && <p className="text-center text-sm text-lime-300" role="status">{liftState.isPR ? (hideAbsoluteKg ? "New PR 🏆" : `New PR 🏆 e1RM ${liftState.e1rm?.toFixed(1)} kg`) : "Lift logged."}</p>}
         </form>
       ) : (
         <form ref={bodyFormRef} action={bodyAction} className="mt-6 space-y-5">
