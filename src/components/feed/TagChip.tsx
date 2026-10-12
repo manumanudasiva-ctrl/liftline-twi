@@ -14,7 +14,7 @@ export default function TagChip({ tag }: { tag: CommentTag }) {
   const Icon = details.icon;
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-bold ${details.className}`}>
+    <span className={`tag-chip-pop inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-bold ${details.className}`} data-testid="tag-chip">
       <Icon size={14} aria-hidden="true" />
       {details.label}
     </span>

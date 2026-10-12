@@ -1,16 +1,9 @@
 import Link from "next/link";
-import type { FeedPost } from "@/components/feed/types";
+import type { FeedCommenters, FeedPost } from "@/components/feed/types";
 import { formatMadridDate, formatMadridDateTime } from "@/lib/dates";
 import TagChip, { type CommentTag } from "@/components/feed/TagChip";
+import { initials } from "@/lib/initials";
 
-function initials(displayName: string) {
-  return displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "L";
-}
 
 function relativeTime(value: string) {
   const seconds = Math.round((new Date(value).getTime() - Date.now()) / 1000);
@@ -57,11 +50,11 @@ function postBody(post: FeedPost) {
   return "Gym check-in";
 }
 
-export default function PostCard({ post, checkinUrl, commentTags = [] }: { post: FeedPost; checkinUrl?: string; commentTags?: CommentTag[] }) {
+export default function PostCard({ post, checkinUrl, commentTags = [], tagCommenters = [] }: { post: FeedPost; checkinUrl?: string; commentTags?: CommentTag[]; tagCommenters?: FeedCommenters[string] }) {
   const isLift = post.kind === "lift" || post.kind === "pr";
 
   return (
-    <article className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-xl shadow-black/10">
+    <article className="press-scale rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-xl shadow-black/10">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lime-400 text-sm font-bold text-zinc-950" aria-label={`${post.display_name} initials`}>
           {initials(post.display_name)}
@@ -94,7 +87,25 @@ export default function PostCard({ post, checkinUrl, commentTags = [] }: { post:
       {isLift && post.kg_hidden && <p className="mt-1 text-xs text-zinc-500">Absolute kg is hidden for this athlete.</p>}
       {post.caption && <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{post.caption}</p>}
 
-      {commentTags.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{commentTags.map((tag) => <TagChip key={tag} tag={tag} />)}</div>}
+      {commentTags.length > 0 && (
+        <div className="mt-4 flex min-w-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 items-center" data-testid="tag-avatars" aria-label={`${tagCommenters.length} people left feedback tags`}>
+            {tagCommenters.slice(0, 3).map((commenter, index) => (
+              <Link
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-800 text-[10px] font-black text-lime-300 ${index > 0 ? "-ml-2" : ""}`}
+                href={`/u/${commenter.username}`}
+                key={commenter.id}
+                title={commenter.display_name}
+                aria-label={commenter.display_name}
+              >
+                {initials(commenter.display_name)}
+              </Link>
+            ))}
+            {tagCommenters.length > 3 && <span className="-ml-2 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-700 px-1 text-[10px] font-black text-zinc-200">+{tagCommenters.length - 3}</span>}
+          </div>
+          <div className="flex min-w-0 flex-wrap gap-2">{commentTags.map((tag) => <TagChip key={tag} tag={tag} />)}</div>
+        </div>
+      )}
 
       <div className="mt-4 border-t border-zinc-800 pt-3">
         <Link className="text-sm font-medium text-zinc-400 hover:text-lime-400" href={`/p/${post.post_id}`}>

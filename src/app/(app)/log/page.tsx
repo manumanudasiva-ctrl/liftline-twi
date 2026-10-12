@@ -25,7 +25,7 @@ export default async function LogPage({ searchParams }: LogPageProps) {
 
   const [{ data: exercises }, { data: settings }, { data: lifts }, { data: bodyLogs }] = await Promise.all([
     supabase.from("exercises").select("id, name").order("id"),
-    supabase.from("profile_settings").select("default_visibility").eq("user_id", user.id).maybeSingle(),
+    supabase.from("profile_settings").select("default_visibility, hide_absolute_kg").eq("user_id", user.id).maybeSingle(),
     supabase
       .from("lift_logs")
       .select("id, exercise_id, performed_on, sets, reps, weight_kg, e1rm_kg, note, created_at")
@@ -74,6 +74,7 @@ export default async function LogPage({ searchParams }: LogPageProps) {
         activeTab={activeTab}
         exercises={exercises ?? []}
         defaultVisibility={settings?.default_visibility ?? "private"}
+        hideAbsoluteKg={settings?.hide_absolute_kg ?? false}
         today={todayMadrid()}
       />
 
