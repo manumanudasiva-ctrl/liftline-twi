@@ -20,6 +20,8 @@ const navItems = [
 export default function AppShell({ children, username }: AppShellProps) {
   const pathname = usePathname();
   const meHref = `/u/${username}`;
+  const allNavItems = [...navItems, { label: "Me", href: meHref, icon: UserRound }];
+  const activeIndex = allNavItems.findIndex((item) => pathname === item.href || (item.label === "Me" && pathname.startsWith("/u/")));
 
   return (
     <div className="min-h-screen bg-zinc-950">
@@ -36,13 +38,14 @@ export default function AppShell({ children, username }: AppShellProps) {
       <main className="mx-auto w-full max-w-[480px] px-4 pb-28">{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur" aria-label="Main navigation">
-        <div className="mx-auto grid max-w-[480px] grid-cols-5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-          {[...navItems, { label: "Me", href: meHref, icon: UserRound }].map((item) => {
+        <div className="relative mx-auto grid max-w-[480px] grid-cols-5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+          <span className="nav-pill pointer-events-none absolute left-2 top-2 h-11 w-[calc((100%-1rem)/5)] rounded-xl bg-lime-400/10 transition-transform duration-300" data-testid="nav-pill" style={{ transform: `translateX(${Math.max(activeIndex, 0) * 100}%)` }} aria-hidden="true" />
+          {allNavItems.map((item) => {
             const isActive = pathname === item.href || (item.label === "Me" && pathname.startsWith("/u/"));
             const Icon = item.icon;
             return (
               <Link
-                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs font-medium transition ${isActive ? "text-lime-400" : "text-zinc-500 hover:text-zinc-200"}`}
+                className={`relative z-10 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs font-medium transition ${isActive ? "text-lime-400" : "text-zinc-500 hover:text-zinc-200"}`}
                 href={item.href}
                 key={item.label}
                 aria-current={isActive ? "page" : undefined}

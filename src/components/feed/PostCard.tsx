@@ -61,7 +61,7 @@ export default function PostCard({ post, checkinUrl, commentTags = [] }: { post:
   const isLift = post.kind === "lift" || post.kind === "pr";
 
   return (
-    <article className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-xl shadow-black/10">
+    <article className="press-scale rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-xl shadow-black/10 transition-transform active:scale-[0.97]">
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lime-400 text-sm font-bold text-zinc-950" aria-label={`${post.display_name} initials`}>
           {initials(post.display_name)}
