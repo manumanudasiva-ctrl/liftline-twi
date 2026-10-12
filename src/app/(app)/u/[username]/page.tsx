@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Flame } from "lucide-react";
 import { ApproveRequestForm, DeclineForm, FollowButton } from "@/components/people/PeopleActions";
+import CountUpNumber from "@/components/progress/CountUpNumber";
 import ProgressSection from "@/components/progress/ProgressSection";
 import { createClient } from "@/lib/supabase/server";
 import { todayMadrid } from "@/lib/dates";
 import type { Database } from "@/lib/types/db";
+import { initials } from "@/lib/initials";
 
 export type ProfileSummary = {
   id: string;
@@ -25,14 +27,6 @@ export type ProfileSummary = {
   checked_in_today: boolean | null;
 };
 
-function initials(displayName: string) {
-  return displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "L";
-}
 
 function goalLabel(goalType: string | null) {
   return goalType ? goalType.replace("_", " ") : "Goal";
@@ -67,10 +61,17 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   const checkinDates = new Set((checkinRows ?? []).map((row) => row.checkin_date));
   const progressSeries = (headlineSeries ?? []) as Database["public"]["Functions"]["get_progress_series"]["Returns"];
   const liftPoints = progressSeries.filter((point) => point.series === "lift");
-  const bestLift = liftPoints.reduce((best, point) => Math.max(best, Number(point.value)), 0);
-  const bestLiftPoint = liftPoints.find((point) => Number(point.value) === bestLift);
+  const bestLiftPoint = liftPoints.reduce<(typeof liftPoints)[number] | null>((best, point) => !best || Number(point.value) > Number(best.value) ? point : best, null);
+  const bestLift = bestLiftPoint ? Number(bestLiftPoint.value) : null;
   const bestLiftName = bestLiftPoint?.exercise_name ?? "Best lift";
-  const bestLiftLabel = bestLiftPoint?.unit === "pct" ? `${bestLift.toFixed(1)}%` : `${bestLift.toFixed(1)} kg`;
+  const bestLiftSeries = bestLiftPoint ? liftPoints.filter((point) => point.exercise_id === bestLiftPoint.exercise_id) : [];
+  const firstLift = bestLiftSeries[0] ? Number(bestLiftSeries[0].value) : null;
+  const latestLift = bestLiftSeries.at(-1) ? Number(bestLiftSeries.at(-1)?.value) : null;
+  const strengthProgressPct = bestLiftPoint?.unit === "pct"
+    ? latestLift
+    : firstLift !== null && latestLift !== null && firstLift !== 0
+      ? (latestLift / firstLift - 1) * 100
+      : null;
   let streak = 0;
   for (let offset = 0; offset < 56 && checkinDates.has(shiftDate(today, -offset)); offset += 1) streak += 1;
   const { data: latestCard } = summary.is_me
@@ -123,9 +124,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 
       {summary.can_view_progress && (
         <div className="mt-6 grid grid-cols-3 gap-2">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Best PR</p><p className="mt-2 truncate text-lg font-black text-lime-400">{bestLift ? bestLiftLabel : "—"}</p><p className="mt-1 truncate text-[11px] text-zinc-500">{bestLiftName}</p></div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Check-ins</p><p className="mt-2 text-lg font-black text-zinc-100">{checkinDates.size}<span className="text-sm text-zinc-500">/56</span></p><p className="mt-1 text-[11px] text-zinc-500">days showing up</p></div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-zinc-500">Streak <Flame className="streak-flame text-lime-400" data-testid="streak-flame" size={13} aria-hidden="true" /></p><p className="mt-2 text-lg font-black text-zinc-100">{streak}<span className="text-sm text-zinc-500">d</span></p><p className="mt-1 text-[11px] text-zinc-500">current run</p></div>
+          <div className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Best PR</p><p className="mt-2 truncate text-lg font-black text-lime-400">{bestLift !== null && summary.kg_hidden ? <CountUpNumber value={latestLift ?? bestLift} decimals={1} suffix="%" /> : bestLift !== null ? <CountUpNumber value={bestLift} decimals={1} suffix=" kg" /> : "—"}</p>{strengthProgressPct !== null && <span data-testid="since-start-badge" className="mt-2 inline-flex max-w-full rounded-full bg-lime-400/10 px-2 py-1 text-[10px] font-bold text-lime-300"><CountUpNumber value={Math.abs(strengthProgressPct)} decimals={1} prefix={strengthProgressPct >= 0 ? "↑" : "↓"} suffix="% since start" /></span>}<p className="mt-1 truncate text-[11px] text-zinc-500">{bestLiftName}</p></div>
+          <div className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="text-[10px] font-bold uppercase tracking-wide text-zinc-500">Check-ins</p><p className="mt-2 text-lg font-black text-zinc-100"><CountUpNumber value={checkinDates.size} /> <span className="text-sm text-zinc-500">/56</span></p><p className="mt-1 text-[11px] text-zinc-500">days showing up</p></div>
+          <div className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3"><p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-zinc-500">Streak <Flame className="streak-flame text-lime-400" data-testid="streak-flame" size={13} aria-hidden="true" /></p><p className="mt-2 text-lg font-black text-zinc-100"><CountUpNumber value={streak} /> <span className="text-sm text-zinc-500">d</span></p><p className="mt-1 text-[11px] text-zinc-500">current run</p></div>
         </div>
       )}
 

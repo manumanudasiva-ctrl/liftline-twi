@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { ackCard, type AckCardState } from "@/app/(app)/insights/actions";
 import type { WeeklyCardViewModel } from "@/lib/ai/types";
@@ -27,15 +28,21 @@ export default function WeeklyCardView({ card }: { card: WeeklyCardViewModel }) 
   return (
     <article className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
       {card.isFallback && <p className="text-sm font-semibold text-amber-300">Basic summary (AI unavailable)</p>}
-      <div className={`relative mt-3 space-y-3 ${visible ? "" : "blur-sm"}`} aria-hidden={!visible}>
-        {card.bullets.map((bullet, index) => <div className="flex gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3" key={`${bullet.kind}-${index}`}><span aria-hidden="true">{icons[bullet.kind]}</span><p className="text-sm leading-6 text-zinc-200">{bullet.text}</p></div>)}
+      <div className="mt-4 flex items-start gap-3" data-testid="coach-bubble">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-lime-400/70 bg-lime-400/15 text-xs font-black text-lime-300" aria-label="Coach avatar">C</div>
+        <div className="coach-bubble relative min-w-0 flex-1 rounded-2xl rounded-tl-md border border-lime-400/25 bg-zinc-950/70 p-3">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-lime-300">Coach</p>
+          <div className={`relative space-y-3 ${visible ? "" : "blur-sm"}`} aria-hidden={!visible}>
+            {card.bullets.map((bullet, index) => <div className="coach-bullet flex gap-3 rounded-xl border border-zinc-800 bg-zinc-900/70 p-3" style={{ "--bullet-delay": `${index * 100}ms` } as CSSProperties} key={`${bullet.kind}-${index}`}><span aria-hidden="true">{icons[bullet.kind]}</span><p className="min-w-0 text-sm leading-6 text-zinc-200">{bullet.text}</p></div>)}
+          </div>
+        </div>
       </div>
       {!visible && (
         <form action={action} className="relative -mt-20 space-y-3 rounded-xl border border-lime-400/50 bg-zinc-950/95 p-4">
           <input type="hidden" name="id" value={card.id} />
           <label className="flex gap-3 text-sm leading-6 text-zinc-100"><input className="mt-1 h-4 w-4 accent-lime-400" type="checkbox" name="acknowledged" value="on" required /><span>I understand this is advisory, not medical advice</span></label>
           {state.error && <p className="text-sm text-red-200" role="alert">{state.error}</p>}
-          <button className="min-h-11 rounded-xl bg-lime-400 px-4 text-sm font-semibold text-zinc-950 disabled:opacity-60" type="submit" disabled={pending}>{pending ? "Opening…" : "Show my card"}</button>
+          <button className="min-h-11 rounded-xl bg-lime-400 px-4 text-sm font-semibold text-zinc-950 transition disabled:opacity-60" type="submit" disabled={pending}>{pending ? "Opening…" : "Show my card"}</button>
         </form>
       )}
       <footer className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
