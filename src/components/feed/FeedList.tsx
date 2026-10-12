@@ -12,6 +12,7 @@ const initialState: FeedActionState = { ok: false, posts: [], checkinUrls: {} };
 export default function FeedList({ initialPosts, initialCheckinUrls, initialCommentTags }: { initialPosts: FeedPost[]; initialCheckinUrls: Record<string, string>; initialCommentTags: Record<string, CommentTag[]> }) {
   const [posts, setPosts] = useState(initialPosts);
   const [checkinUrls, setCheckinUrls] = useState(initialCheckinUrls);
+  const [commentTags, setCommentTags] = useState(initialCommentTags);
   const [hasMore, setHasMore] = useState(initialPosts.length >= 20);
   const [state, action, pending] = useActionState(loadMoreFeed, initialState);
   const handledId = useRef<string | undefined>(undefined);
@@ -26,6 +27,7 @@ export default function FeedList({ initialPosts, initialCheckinUrls, initialComm
       });
       setHasMore(state.posts.length === 20);
       setCheckinUrls((current) => ({ ...current, ...state.checkinUrls }));
+      setCommentTags((current) => ({ ...current, ...(state.commentTags ?? {}) }));
     }
   }, [state]);
 
@@ -42,7 +44,7 @@ export default function FeedList({ initialPosts, initialCheckinUrls, initialComm
 
   return (
     <div className="space-y-4">
-      {posts.map((post) => <PostCard key={post.post_id} post={post} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} commentTags={initialCommentTags[post.post_id]} />)}
+      {posts.map((post) => <PostCard key={post.post_id} post={post} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} commentTags={commentTags[post.post_id]} />)}
       {state.error && <p className="text-sm text-red-300" role="alert">{state.error}</p>}
       {hasMore && before && (
         <form action={action}>
