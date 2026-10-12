@@ -11,7 +11,8 @@ type CountUpNumberProps = {
 };
 
 export default function CountUpNumber({ value, decimals = 0, prefix = "", suffix = "", className }: CountUpNumberProps) {
-  const [displayValue, setDisplayValue] = useState(0);
+  // Render the real value on the server so no-JS, screen readers and reduced-motion users never see 0.
+  const [displayValue, setDisplayValue] = useState(value);
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
