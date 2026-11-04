@@ -4,7 +4,7 @@ Progress, not likes. TWI social fitness demo.
 
 ## Demo seed
 
-The seed is intended only for a local or disposable Supabase project. Never run it against a hosted or production project.
+Only run the seed against the LiftLine demo project (`bbbmzhnlilyniyrgtwht`) or a local project. It only touches the six `@demo.liftline.test` accounts and resets their passwords to `SEED_PASSWORD`.
 
 Before running it, Manuel must apply the repository migrations to the target project. The seed expects these environment variable names in `.env.local`:
 
@@ -18,4 +18,4 @@ Then run:
 npm run seed -- --yes
 ```
 
-The seed creates or updates only the six exact `@demo.liftline.test` accounts declared in `scripts/seed.mts`. Re-running it reuses a stored demo anchor date, stable row IDs, conflict upserts, and deterministic storage paths, so the demo records and check-in objects are updated instead of multiplied.
+The seed requires the six exact email/username pairs declared in `scripts/seed.mts` to exist before it writes anything. Without `--yes`, it prints the target and planned scope, then exits without connecting to Supabase. Re-running it reuses a stored demo start date, stable row IDs, guarded cleanup, conflict upserts, and deterministic storage paths, so the demo records and check-in objects are updated instead of multiplied.
