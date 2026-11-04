@@ -4,15 +4,16 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PostCard from "@/components/feed/PostCard";
 import { loadMoreFeed, type FeedActionState } from "@/app/(app)/feed/actions";
-import type { FeedCommenters, FeedPost } from "@/components/feed/types";
+import type { FeedAvatars, FeedCommenters, FeedPost } from "@/components/feed/types";
 import type { CommentTag } from "@/components/feed/TagChip";
 import Button from "@/components/ui/Button";
 
-const initialState: FeedActionState = { ok: false, posts: [], checkinUrls: {} };
+const initialState: FeedActionState = { ok: false, posts: [], checkinUrls: {}, avatars: {} };
 
-export default function FeedList({ initialPosts, initialCheckinUrls, initialCommentTags, initialTagCommenters }: { initialPosts: FeedPost[]; initialCheckinUrls: Record<string, string>; initialCommentTags: Record<string, CommentTag[]>; initialTagCommenters: FeedCommenters }) {
+export default function FeedList({ initialPosts, initialCheckinUrls, initialAvatars, initialCommentTags, initialTagCommenters }: { initialPosts: FeedPost[]; initialCheckinUrls: Record<string, string>; initialAvatars: FeedAvatars; initialCommentTags: Record<string, CommentTag[]>; initialTagCommenters: FeedCommenters }) {
   const [posts, setPosts] = useState(initialPosts);
   const [checkinUrls, setCheckinUrls] = useState(initialCheckinUrls);
+  const [avatars, setAvatars] = useState(initialAvatars);
   const [commentTags, setCommentTags] = useState(initialCommentTags);
   const [tagCommenters, setTagCommenters] = useState<FeedCommenters>(initialTagCommenters);
   const [hasMore, setHasMore] = useState(initialPosts.length >= 20);
@@ -29,6 +30,7 @@ export default function FeedList({ initialPosts, initialCheckinUrls, initialComm
       });
       setHasMore(state.posts.length === 20);
       setCheckinUrls((current) => ({ ...current, ...state.checkinUrls }));
+      setAvatars((current) => ({ ...current, ...state.avatars }));
       setCommentTags((current) => ({ ...current, ...(state.commentTags ?? {}) }));
       setTagCommenters((current) => ({ ...current, ...(state.tagCommenters ?? {}) }));
     }
@@ -47,7 +49,7 @@ export default function FeedList({ initialPosts, initialCheckinUrls, initialComm
 
   return (
     <div className="space-y-4">
-      {posts.map((post) => <PostCard key={post.post_id} post={post} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} commentTags={commentTags[post.post_id]} tagCommenters={tagCommenters[post.post_id]} />)}
+      {posts.map((post) => <PostCard key={post.post_id} post={post} avatarUrl={avatars[post.author_id]} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} commentTags={commentTags[post.post_id]} tagCommenters={tagCommenters[post.post_id]} />)}
       {state.error && <p className="text-sm text-warning" role="alert">{state.error}</p>}
       {hasMore && before && (
         <form action={action}>

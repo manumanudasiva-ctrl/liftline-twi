@@ -7,7 +7,7 @@ import ProgressSection from "@/components/progress/ProgressSection";
 import { createClient } from "@/lib/supabase/server";
 import { todayMadrid } from "@/lib/dates";
 import type { Database } from "@/lib/types/db";
-import { initials } from "@/lib/initials";
+import Avatar from "@/components/Avatar";
 import Card from "@/components/ui/Card";
 
 export type ProfileSummary = {
@@ -98,9 +98,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           <div className={`rounded-full ${summary.checked_in_today ? "ring-2 ring-accent ring-offset-2 ring-offset-bg" : ""}`} data-testid="avatar-ring">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2 text-xl font-bold text-primary" data-testid="profile-avatar" aria-label={`${summary.display_name} profile avatar`}>
-              {profile?.avatar_url ? <img className="h-full w-full object-cover" src={profile.avatar_url} alt="" /> : initials(summary.display_name)}
-            </div>
+            <div data-testid="profile-avatar"><Avatar name={summary.display_name} src={profile?.avatar_url} size={64} /></div>
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">

@@ -6,10 +6,10 @@ import type { CSSProperties } from "react";
 import { ArrowRight, Users } from "lucide-react";
 import Link from "next/link";
 import type { Database } from "@/lib/types/db";
-import { initials } from "@/lib/initials";
 import { buttonStyles } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
+import Avatar from "@/components/Avatar";
 
 type ComparisonRow = Database["public"]["Functions"]["get_pr_comparison"]["Returns"][number];
 type Metric = "bw_ratio" | "progress_pct" | "best_e1rm_kg";
@@ -36,18 +36,16 @@ function displayValue(row: ComparisonRow, metric: Metric) {
 }
 
 
-function CompareAvatar({ name, label }: { name: string; label: string }) {
+function CompareAvatar({ name, label, avatarUrl }: { name: string; label: string; avatarUrl?: string | null }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-2">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-border bg-surface-2 text-sm font-semibold text-primary" aria-label={`${name} initials`}>
-        {initials(name)}
-      </div>
+      <Avatar name={name} src={avatarUrl} />
       <span className="max-w-24 truncate text-xs font-semibold text-secondary">{label}</span>
     </div>
   );
 }
 
-export default function CompareView({ rows, initialMetric }: { rows: ComparisonRow[]; initialMetric: Metric }) {
+export default function CompareView({ rows, initialMetric, avatars }: { rows: ComparisonRow[]; initialMetric: Metric; avatars: Record<string, string | null> }) {
   const router = useRouter();
   const [metric, setMetric] = useState(initialMetric);
   const exercises = [...new Map(rows.map((row) => [row.exercise_id, row.exercise_name])).entries()];
@@ -62,9 +60,9 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
     <>
       {hasFriend && (
         <div className="mb-6 flex items-center justify-center gap-6" data-testid="compare-vs" aria-label="You compared with your friend">
-          <CompareAvatar name={rows.find((row) => row.is_me)?.display_name ?? "You"} label="You" />
+          <CompareAvatar name={rows.find((row) => row.is_me)?.display_name ?? "You"} label="You" avatarUrl={avatars[rows.find((row) => row.is_me)?.user_id ?? ""]} />
           <span className="text-sm font-semibold uppercase tracking-[0.2em] text-muted">vs</span>
-          <CompareAvatar name={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} label={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} />
+          <CompareAvatar name={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} label={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} avatarUrl={avatars[rows.find((row) => !row.is_me)?.user_id ?? ""]} />
         </div>
       )}
       <div className={`${segmentedControlStyles} overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} role="tablist" aria-label="Comparison metric">
@@ -110,7 +108,10 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
                     return (
                       <div className="rounded-xl border border-border bg-bg p-4" key={row.user_id}>
                         <div className="flex items-center justify-between gap-4">
-                          <span className={row.is_me ? "font-bold text-primary" : "font-semibold text-primary"}>{row.is_me ? "You" : row.display_name}</span>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <Avatar name={row.display_name} src={avatars[row.user_id]} />
+                            <span className={`truncate ${row.is_me ? "font-bold text-primary" : "font-semibold text-primary"}`}>{row.is_me ? "You" : row.display_name}</span>
+                          </div>
                           <span className={isHidden ? "rounded-lg border border-border bg-bg px-2.5 py-1 text-xs font-semibold text-muted" : "text-base font-semibold text-primary"}>{displayValue(row, metric)}</span>
                         </div>
                         <div className="mt-4 h-2 rounded-full bg-surface-2" aria-hidden="true">

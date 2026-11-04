@@ -35,8 +35,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   let searchPeople: Person[] = [];
   if (query) {
     const [usernameResult, displayNameResult] = await Promise.all([
-      supabase.from("profiles").select("id, username, display_name").neq("id", user.id).ilike("username", `%${query}%`).limit(20),
-      supabase.from("profiles").select("id, username, display_name").neq("id", user.id).ilike("display_name", `%${query}%`).limit(20),
+      supabase.from("profiles").select("id, username, display_name, avatar_url").neq("id", user.id).ilike("username", `%${query}%`).limit(20),
+      supabase.from("profiles").select("id, username, display_name, avatar_url").neq("id", user.id).ilike("display_name", `%${query}%`).limit(20),
     ]);
     const combined = [...(usernameResult.data ?? []), ...(displayNameResult.data ?? [])] as Person[];
     searchPeople = Array.from(new Map(combined.map((person) => [person.id, person])).values()).slice(0, 20);
@@ -44,7 +44,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   }
 
   const { data: people } = ids.size
-    ? await supabase.from("profiles").select("id, username, display_name").in("id", [...ids])
+    ? await supabase.from("profiles").select("id, username, display_name, avatar_url").in("id", [...ids])
     : { data: [] };
   const peopleById = personMap((people ?? []) as Person[]);
   const profile = (id: string) => peopleById.get(id);
