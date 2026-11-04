@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import ProfileForm, { type ProfileFormValues } from "@/components/ProfileForm";
 import { createClient } from "@/lib/supabase/server";
+import Button from "@/components/ui/Button";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -46,9 +47,9 @@ export default async function SettingsPage() {
       </div>
       <ProfileForm initialValues={initialValues} mode="settings" />
       <form action="/auth/signout" method="post" className="mt-4">
-        <button className="min-h-11 w-full rounded-xl border border-border px-4 font-semibold text-secondary transition hover:border-border hover:text-primary" type="submit">
+        <Button className="w-full" variant="secondary" type="submit">
           Sign out
-        </button>
+        </Button>
       </form>
     </section>
   );

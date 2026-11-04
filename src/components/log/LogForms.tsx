@@ -6,6 +6,7 @@ import { createLiftLog, upsertBodyLog, type LogActionState } from "@/app/(app)/l
 import PRCelebration from "@/components/log/PRCelebration";
 import Button from "@/components/ui/Button";
 import Input, { inputStyles } from "@/components/ui/Input";
+import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
 
 type Exercise = { id: number; name: string };
 
@@ -103,9 +104,9 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
           <PRCelebration celebrationId={celebration.id} exerciseName={celebration.exerciseName} e1rm={celebration.e1rm} />
         </div>
       )}
-      <div className="flex rounded-xl bg-surface p-1" role="tablist" aria-label="Log type">
+      <div className={segmentedControlStyles} role="tablist" aria-label="Log type">
         <Link
-          className={`flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition ${activeTab === "lift" ? "bg-accent text-bg" : "text-secondary hover:text-primary"}`}
+          className={segmentedItemStyles(activeTab === "lift", "flex-1")}
           href="/log?tab=lift"
           role="tab"
           aria-selected={activeTab === "lift"}
@@ -113,7 +114,7 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
           Lift
         </Link>
         <Link
-          className={`flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition ${activeTab === "bodyweight" ? "bg-accent text-bg" : "text-secondary hover:text-primary"}`}
+          className={segmentedItemStyles(activeTab === "bodyweight", "flex-1")}
           href="/log?tab=bodyweight"
           role="tab"
           aria-selected={activeTab === "bodyweight"}
@@ -181,7 +182,7 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
 
           <VisibilityToggle defaultChecked={defaultVisibility === "followers"} />
           <ErrorMessage error={liftState.error} />
-          <Button className="min-h-12 w-full" type="submit" disabled={liftPending || exercises.length === 0}>
+          <Button className="w-full" size="lg" type="submit" disabled={liftPending || exercises.length === 0}>
             {liftPending ? "Saving…" : "Log lift"}
           </Button>
         </form>
@@ -204,7 +205,7 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
 
           <VisibilityToggle defaultChecked={defaultVisibility === "followers"} />
           <ErrorMessage error={bodyState.error} />
-          <Button className="min-h-12 w-full" type="submit" disabled={bodyPending}>
+          <Button className="w-full" size="lg" type="submit" disabled={bodyPending}>
             {bodyPending ? "Saving…" : "Log bodyweight"}
           </Button>
           {bodyState.ok && <p className="text-center text-sm text-secondary" role="status">Bodyweight saved.</p>}

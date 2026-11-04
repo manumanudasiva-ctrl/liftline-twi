@@ -7,8 +7,9 @@ import { ArrowRight, Users } from "lucide-react";
 import Link from "next/link";
 import type { Database } from "@/lib/types/db";
 import { initials } from "@/lib/initials";
-import Button, { buttonStyles } from "@/components/ui/Button";
+import { buttonStyles } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
 
 type ComparisonRow = Database["public"]["Functions"]["get_pr_comparison"]["Returns"][number];
 type Metric = "bw_ratio" | "progress_pct" | "best_e1rm_kg";
@@ -66,19 +67,18 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
           <CompareAvatar name={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} label={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} />
         </div>
       )}
-      <div className="flex gap-1 overflow-x-auto whitespace-nowrap rounded-2xl border border-border bg-surface p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Comparison metric">
+      <div className={`${segmentedControlStyles} overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} role="tablist" aria-label="Comparison metric">
         {metrics.map((item) => (
-          <Button
-            className={`shrink-0 px-3 text-xs sm:flex-1 sm:text-sm ${metric === item.value ? "" : "border-0 bg-transparent"}`}
+          <button
+            className={segmentedItemStyles(metric === item.value, "sm:flex-1")}
             key={item.value}
             type="button"
-            variant={metric === item.value ? "primary" : "ghost"}
             role="tab"
             aria-selected={metric === item.value}
             onClick={() => chooseMetric(item.value)}
           >
             {item.label}
-          </Button>
+          </button>
         ))}
       </div>
 
@@ -86,7 +86,7 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
         <Card className="mt-6 border-dashed py-10 text-center">
           <Users className="mx-auto text-muted" size={28} strokeWidth={1.8} aria-hidden="true" />
           <p className="mt-4 font-semibold text-primary">Compare unlocks when you and a friend follow each other.</p>
-          <Link className={buttonStyles("primary", "mt-6 gap-2")} href="/people">
+          <Link className={buttonStyles("primary", "md", "mt-6 gap-2")} href="/people">
             Find training partners
             <ArrowRight size={16} aria-hidden="true" />
           </Link>

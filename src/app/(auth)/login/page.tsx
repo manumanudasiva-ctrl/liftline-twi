@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Button from "@/components/ui/Button";
+import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
 
 type Mode = "signin" | "signup";
 
@@ -64,9 +66,9 @@ export default function LoginPage() {
         </div>
 
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-2xl shadow-black/30 sm:p-6">
-          <div className="grid grid-cols-2 rounded-xl bg-bg p-1" role="tablist" aria-label="Authentication mode">
+          <div className={`${segmentedControlStyles} grid grid-cols-2`} role="tablist" aria-label="Authentication mode">
             <button
-              className={`min-h-11 rounded-lg px-4 text-sm font-semibold transition ${mode === "signin" ? "bg-surface-2 text-primary" : "text-muted hover:text-primary"}`}
+              className={segmentedItemStyles(mode === "signin")}
               type="button"
               role="tab"
               aria-selected={mode === "signin"}
@@ -75,7 +77,7 @@ export default function LoginPage() {
               Sign in
             </button>
             <button
-              className={`min-h-11 rounded-lg px-4 text-sm font-semibold transition ${mode === "signup" ? "bg-surface-2 text-primary" : "text-muted hover:text-primary"}`}
+              className={segmentedItemStyles(mode === "signup")}
               type="button"
               role="tab"
               aria-selected={mode === "signup"}
@@ -132,13 +134,14 @@ export default function LoginPage() {
             )}
             {message && <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning">{message}</p>}
 
-            <button
-              className="min-h-12 w-full rounded-xl bg-accent px-4 font-semibold text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            <Button
+              className="w-full"
+              size="lg"
               type="submit"
               disabled={isPending}
             >
               {isPending ? "Working…" : mode === "signin" ? "Sign in" : "Create account"}
-            </button>
+            </Button>
           </form>
         </div>
       </div>

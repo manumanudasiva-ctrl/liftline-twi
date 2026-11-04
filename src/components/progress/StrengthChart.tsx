@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatChartDay, type ProgressPoint } from "@/components/progress/types";
 import { designTokens } from "@/lib/design-tokens";
+import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
 
 export default function StrengthChart({ data }: { data: ProgressPoint[] }) {
   const exercises = useMemo(() => {
@@ -30,10 +31,10 @@ export default function StrengthChart({ data }: { data: ProgressPoint[] }) {
         <h3 id="strength-chart-heading" className="text-base font-semibold text-primary">Strength</h3>
         <span className="text-xs text-muted">{unit === "kg" ? "e1RM kg" : "% vs first"}</span>
       </div>
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Exercises">
+      <div className={`${segmentedControlStyles} mt-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} aria-label="Exercises">
         {exercises.map(([id, name]) => (
           <button
-            className={`min-h-9 shrink-0 rounded-full border px-4 text-xs font-semibold transition ${id === activeExercise ? "border-accent bg-accent text-bg" : "border-border text-secondary hover:border-secondary hover:text-primary"}`}
+            className={segmentedItemStyles(id === activeExercise)}
             key={id}
             type="button"
             onClick={() => setSelectedExercise(id)}

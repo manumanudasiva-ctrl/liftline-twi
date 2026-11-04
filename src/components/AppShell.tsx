@@ -21,8 +21,6 @@ export default function AppShell({ children, username }: AppShellProps) {
   const pathname = usePathname();
   const meHref = `/u/${username}`;
   const allNavItems = [...navItems, { label: "Me", href: meHref, icon: UserRound }];
-  const activeIndex = allNavItems.findIndex((item) => pathname === item.href || (item.label === "Me" && pathname.startsWith("/u/")));
-
   return (
     <div className="min-h-screen bg-bg">
       <header className="mx-auto flex w-full max-w-[480px] items-center justify-between px-4 pb-4 pt-6">
@@ -38,19 +36,18 @@ export default function AppShell({ children, username }: AppShellProps) {
       <main className="mx-auto w-full max-w-[480px] px-4 pb-28">{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bg backdrop-blur" aria-label="Main navigation">
-        <div className="relative mx-auto grid max-w-[480px] grid-cols-5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-          <span className={`nav-pill pointer-events-none absolute left-2 top-2 h-11 w-[calc((100%-1rem)/5)] rounded-xl bg-surface-2 transition-[transform,opacity] duration-300 ${activeIndex < 0 ? "opacity-0" : "opacity-100"}`} data-testid="nav-pill" style={{ transform: `translateX(${Math.max(activeIndex, 0) * 100}%)` }} aria-hidden="true" />
+        <div className="mx-auto grid max-w-[480px] grid-cols-5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
           {allNavItems.map((item) => {
             const isActive = pathname === item.href || (item.label === "Me" && pathname.startsWith("/u/"));
             const Icon = item.icon;
             return (
               <Link
-                className={`relative z-10 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-xs font-medium transition ${isActive ? "text-accent" : "text-muted hover:text-primary"}`}
+                className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium transition-colors before:absolute before:left-1/2 before:top-0 before:h-0.5 before:w-4 before:-translate-x-1/2 before:rounded-full ${isActive ? "text-accent before:bg-accent" : "text-muted before:bg-transparent hover:text-primary"}`}
                 href={item.href}
                 key={item.label}
                 aria-current={isActive ? "page" : undefined}
               >
-                <Icon size={20} strokeWidth={isActive ? 2.5 : 2} aria-hidden="true" />
+                <Icon size={20} strokeWidth={2} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             );

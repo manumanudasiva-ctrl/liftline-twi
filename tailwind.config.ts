@@ -14,6 +14,8 @@ const config: Config = {
         muted: "var(--color-text-muted)",
         accent: "var(--color-accent)",
         warning: "var(--color-warning)",
+        danger: "var(--color-danger)",
+        "danger-foreground": "var(--color-danger-foreground)",
         lifting: "var(--color-section-lifting)",
         calisthenics: "var(--color-section-calisthenics)",
         cardio: "var(--color-section-cardio)",

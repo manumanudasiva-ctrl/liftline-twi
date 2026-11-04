@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { saveProfile, type ProfileFormState } from "@/app/(app)/settings/actions";
+import Button from "@/components/ui/Button";
 
 export type ProfileFormValues = {
   username: string;
@@ -191,13 +192,14 @@ export default function ProfileForm({ initialValues, mode }: ProfileFormProps) {
         </p>
       )}
 
-      <button
-        className="min-h-12 w-full rounded-xl bg-accent px-4 font-semibold text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+      <Button
+        className="w-full"
+        size="lg"
         type="submit"
         disabled={isPending}
       >
         {isPending ? "Saving…" : mode === "onboarding" ? "Save and view profile" : "Save changes"}
-      </button>
+      </Button>
     </form>
   );
 }

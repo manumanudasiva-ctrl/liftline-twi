@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { Apple, Heart, Wrench, type LucideIcon } from "lucide-react";
 import { addComment, type CommentActionState } from "@/app/(app)/p/[id]/actions";
 import type { CommentTag } from "@/components/feed/TagChip";
+import Button from "@/components/ui/Button";
 
 const tags: Array<{ value: CommentTag; label: string; hint: string; icon: LucideIcon }> = [
   { value: "form_tip", label: "Form tip", hint: "Cue to try next session…", icon: Wrench },
@@ -53,9 +54,9 @@ export default function CommentComposer({ postId }: { postId: string }) {
       </label>
       {state.error && <p className="text-sm text-warning" role="alert">{state.error}</p>}
       {state.ok && <p className="text-sm text-secondary" role="status">Comment added.</p>}
-      <button className="min-h-11 w-full rounded-xl bg-accent px-4 font-semibold text-bg hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={pending || !tag || body.trim().length === 0}>
+      <Button className="w-full" type="submit" disabled={pending || !tag || body.trim().length === 0}>
         {pending ? "Sending…" : "Send feedback"}
-      </button>
+      </Button>
     </form>
   );
 }

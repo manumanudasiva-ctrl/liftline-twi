@@ -2,6 +2,7 @@ import Link from "next/link";
 import ProfileRow, { type Person } from "@/components/people/ProfileRow";
 import { ApproveRequestForm, DeclineForm } from "@/components/people/PeopleActions";
 import { createClient } from "@/lib/supabase/server";
+import Button from "@/components/ui/Button";
 
 type Relation = { follower_id: string; followee_id: string; status: "pending" | "accepted" };
 
@@ -60,7 +61,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       <form className="flex gap-2" method="get">
         <label className="sr-only" htmlFor="people-search">Search people</label>
         <input className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 text-base text-primary outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent" id="people-search" name="q" defaultValue={query} placeholder="Search username or name" />
-        <button className="min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-bg hover:opacity-90" type="submit">Search</button>
+        <Button type="submit">Search</Button>
       </form>
 
       {query && (

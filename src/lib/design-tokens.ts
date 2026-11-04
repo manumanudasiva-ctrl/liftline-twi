@@ -8,6 +8,8 @@ export const designTokens = {
   muted: "#8B8B94",
   accent: "#C6F36B",
   warning: "#FBBF24",
+  danger: "#8F3D46",
+  dangerForeground: "#F5F5F4",
   lifting: "#C6F36B",
   calisthenics: "#7DD3FC",
   cardio: "#FB923C",

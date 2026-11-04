@@ -7,13 +7,15 @@ const tokens = {
   muted: "#8B8B94",
   accent: "#C6F36B",
   warning: "#FBBF24",
+  danger: "#8F3D46",
+  dangerForeground: "#F5F5F4",
   lifting: "#C6F36B",
   calisthenics: "#7DD3FC",
   cardio: "#FB923C",
   mobility: "#C4B5FD",
 };
 
-const textTokens = ["primary", "secondary", "muted", "accent", "warning", "lifting", "calisthenics", "cardio", "mobility"];
+const textTokens = ["primary", "secondary", "muted", "accent", "warning", "dangerForeground", "lifting", "calisthenics", "cardio", "mobility"];
 const surfaces = ["bg", "surface", "surface2"];
 
 function channel(value) {
@@ -50,6 +52,14 @@ rows.push({
   background: "accent",
   ratio: `${accentButtonRatio.toFixed(2)}:1`,
   result: accentButtonRatio >= 4.5 ? "PASS" : "FAIL",
+});
+
+const dangerButtonRatio = contrast(tokens.dangerForeground, tokens.danger);
+rows.push({
+  foreground: "dangerForeground (button text)",
+  background: "danger",
+  ratio: `${dangerButtonRatio.toFixed(2)}:1`,
+  result: dangerButtonRatio >= 4.5 ? "PASS" : "FAIL",
 });
 
 console.table(rows);

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { generateWeeklyCardAction, type GenerateCardState } from "@/app/(app)/insights/actions";
+import Button from "@/components/ui/Button";
 
 const initialState: GenerateCardState = { ok: false };
 
@@ -20,9 +21,9 @@ export default function GenerateCardForm() {
   return (
     <form action={action} className="space-y-4">
       {state.error && <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">{state.error}</p>}
-      <button className="min-h-12 w-full rounded-xl bg-accent px-4 font-semibold text-bg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={pending}>
+      <Button className="w-full" size="lg" type="submit" disabled={pending}>
         {pending ? "Reading your last 14 days…" : "Generate my weekly card"}
-      </button>
+      </Button>
     </form>
   );
 }

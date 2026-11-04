@@ -13,6 +13,8 @@
   --color-text-muted: #8b8b94;
   --color-accent: #c6f36b;
   --color-warning: #fbbf24;
+  --color-danger: #8f3d46;
+  --color-danger-foreground: #f5f5f4;
   --color-section-lifting: #c6f36b;
   --color-section-calisthenics: #7dd3fc;
   --color-section-cardio: #fb923c;

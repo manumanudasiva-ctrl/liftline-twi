@@ -192,7 +192,7 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
 
       <p className="text-xs leading-5 text-muted">Photo must be taken today in-app. One per day. This is what makes your log believable.</p>
       {error && <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">{error}</p>}
-      <Button className="min-h-12 w-full" type="submit" disabled={busy}>
+      <Button className="w-full" size="lg" type="submit" disabled={busy}>
         {uploading ? "Uploading…" : pending ? "Saving…" : "Post today’s check-in"}
       </Button>
     </form>

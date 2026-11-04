@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ackCard, type AckCardState } from "@/app/(app)/insights/actions";
 import type { WeeklyCardViewModel } from "@/lib/ai/types";
 import { formatMadridDateTime } from "@/lib/dates";
+import Button from "@/components/ui/Button";
 
 const initialState: AckCardState = { ok: false };
 const icons = { win: "🏆", stall: "⏸", suggestion: "💡" } as const;
@@ -42,7 +43,7 @@ export default function WeeklyCardView({ card }: { card: WeeklyCardViewModel }) 
           <input type="hidden" name="id" value={card.id} />
           <label className="flex gap-4 text-sm leading-6 text-primary"><input className="mt-1 h-4 w-4 accent-accent" type="checkbox" name="acknowledged" value="on" required /><span>I understand this is advisory, not medical advice</span></label>
           {state.error && <p className="text-sm text-warning" role="alert">{state.error}</p>}
-          <button className="min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-bg transition disabled:opacity-60" type="submit" disabled={pending}>{pending ? "Opening…" : "Show my card"}</button>
+          <Button type="submit" disabled={pending}>{pending ? "Opening…" : "Show my card"}</Button>
         </form>
       )}
       <footer className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
