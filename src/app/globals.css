@@ -4,21 +4,36 @@
 
 :root {
   color-scheme: dark;
-  --color-bg: #0b0b0d;
-  --color-surface: #141417;
-  --color-surface-2: #1c1c21;
-  --color-border: #26262c;
-  --color-text-primary: #f5f5f4;
-  --color-text-secondary: #a1a1aa;
-  --color-text-muted: #8b8b94;
-  --color-accent: #c6f36b;
-  --color-warning: #fbbf24;
-  --color-danger: #8f3d46;
-  --color-danger-foreground: #f5f5f4;
-  --color-section-lifting: #c6f36b;
-  --color-section-calisthenics: #7dd3fc;
-  --color-section-cardio: #fb923c;
-  --color-section-mobility: #c4b5fd;
+  --bg: 11 11 13;
+  --surface: 20 20 23;
+  --surface-2: 28 28 33;
+  --border: 38 38 44;
+  --primary: 245 245 244;
+  --secondary: 161 161 170;
+  --muted: 139 139 148;
+  --accent: 198 243 107;
+  --warning: 251 191 36;
+  --danger: 143 61 70;
+  --danger-foreground: 245 245 244;
+  --lifting: 198 243 107;
+  --calisthenics: 125 211 252;
+  --cardio: 251 146 60;
+  --mobility: 196 181 253;
+  --color-bg: rgb(var(--bg));
+  --color-surface: rgb(var(--surface));
+  --color-surface-2: rgb(var(--surface-2));
+  --color-border: rgb(var(--border));
+  --color-text-primary: rgb(var(--primary));
+  --color-text-secondary: rgb(var(--secondary));
+  --color-text-muted: rgb(var(--muted));
+  --color-accent: rgb(var(--accent));
+  --color-warning: rgb(var(--warning));
+  --color-danger: rgb(var(--danger));
+  --color-danger-foreground: rgb(var(--danger-foreground));
+  --color-section-lifting: rgb(var(--lifting));
+  --color-section-calisthenics: rgb(var(--calisthenics));
+  --color-section-cardio: rgb(var(--cardio));
+  --color-section-mobility: rgb(var(--mobility));
 }
 
 * {

@@ -157,7 +157,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
               const dateValue = date.toISOString().slice(0, 10);
               const hasCheckin = checkinDates.has(dateValue);
               const isHighlightDay = dateValue === today || prDays.has(dateValue);
-              return <span className={`aspect-square w-full rounded-sm border ${hasCheckin ? isHighlightDay ? "border-accent bg-accent" : "border-accent/50 bg-accent/50" : "border-dashed border-secondary/40 bg-surface"}`} key={dateValue} title={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} aria-label={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} />;
+              return <span className={`aspect-square w-full rounded-sm border ${hasCheckin ? isHighlightDay ? "border-accent bg-accent" : "border-accent/60 bg-accent/40" : "border-dashed border-secondary/30 bg-surface"}`} key={dateValue} title={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} aria-label={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} />;
             })}
           </div>
         </section>
