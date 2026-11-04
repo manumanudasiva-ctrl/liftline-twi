@@ -42,7 +42,7 @@ export default function AppShell({ children, username }: AppShellProps) {
             const Icon = item.icon;
             return (
               <Link
-                className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium transition-colors before:absolute before:left-1/2 before:top-0 before:h-0.5 before:w-4 before:-translate-x-1/2 before:rounded-full ${isActive ? "text-accent before:bg-accent" : "text-muted before:bg-transparent hover:text-primary"}`}
+                className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium transition-colors before:absolute before:left-1/2 before:top-0 before:h-[3px] before:w-5 before:-translate-x-1/2 before:rounded-full ${isActive ? "text-accent before:bg-accent" : "text-muted before:bg-transparent hover:text-primary"}`}
                 href={item.href}
                 key={item.label}
                 aria-current={isActive ? "page" : undefined}

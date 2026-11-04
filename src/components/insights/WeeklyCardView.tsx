@@ -29,10 +29,12 @@ export default function WeeklyCardView({ card }: { card: WeeklyCardViewModel }) 
   return (
     <article className="mt-6 rounded-2xl border border-border bg-surface p-4">
       {card.isFallback && <p className="text-sm font-semibold text-warning">Basic summary (AI unavailable)</p>}
-      <div className="mt-4 flex items-start gap-4" data-testid="coach-bubble">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-xs font-semibold text-primary" aria-label="Coach avatar">C</div>
-        <div className="coach-bubble relative min-w-0 flex-1 rounded-2xl rounded-tl-md border border-border bg-bg p-4">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-muted">Coach</p>
+      <div className="mt-4" data-testid="coach-bubble">
+        <div className="relative min-w-0 rounded-2xl border border-border bg-bg p-4">
+          <div className="mb-4 flex items-center gap-2">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-[11px] font-semibold text-primary" aria-label="Coach avatar">C</div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Coach</p>
+          </div>
           <div className={`relative space-y-4 ${visible ? "" : "blur-sm"}`} aria-hidden={!visible}>
             {card.bullets.map((bullet, index) => <div className="coach-bullet flex gap-3" style={{ "--bullet-delay": `${index * 100}ms` } as CSSProperties} key={`${bullet.kind}-${index}`}><span aria-hidden="true">{icons[bullet.kind]}</span><p className="min-w-0 text-sm leading-6 text-primary">{bullet.text}</p></div>)}
           </div>

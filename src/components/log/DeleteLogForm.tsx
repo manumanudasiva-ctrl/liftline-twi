@@ -13,7 +13,7 @@ export default function DeleteLogForm({ id, logType }: { id: string; logType: "l
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="log_type" value={logType} />
-      <Button className="px-2 text-xs" size="sm" variant="danger" type="submit">
+      <Button className="px-2 text-xs text-muted hover:text-[color:color-mix(in_srgb,var(--color-danger)_70%,var(--color-danger-foreground))] focus-visible:text-[color:color-mix(in_srgb,var(--color-danger)_70%,var(--color-danger-foreground))]" size="sm" variant="ghost" type="submit">
         Delete
       </Button>
     </form>
