@@ -23,11 +23,11 @@ export default async function InsightsPage() {
   }
 
   return (
-    <section className="py-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lime-400">Insights</p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-100">Your weekly progress card</h1>
-      <p className="mt-3 text-sm leading-6 text-zinc-400">A five-bullet summary of your recent training logs. It is advisory and not medical advice.</p>
-      {viewModel ? <WeeklyCardView card={viewModel} /> : <div className="mt-6 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/60 p-5"><p className="font-semibold text-zinc-100">Your first card starts with a few logs.</p><p className="mt-2 text-sm leading-6 text-zinc-400">Record at least three lift or bodyweight entries, then generate a five-bullet summary.</p><Link className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-lime-400 px-4 text-sm font-bold text-zinc-950" href="/log">Log a session</Link></div>}
+    <section className="py-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Insights</p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-primary">Your weekly progress card</h1>
+      <p className="mt-4 text-sm leading-6 text-secondary">A five-bullet summary of your recent training logs. It is advisory and not medical advice.</p>
+      {viewModel ? <WeeklyCardView card={viewModel} /> : <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-6"><p className="font-semibold text-primary">Your first card starts with a few logs.</p><p className="mt-2 text-sm leading-6 text-secondary">Record at least three lift or bodyweight entries, then generate a five-bullet summary.</p><Link className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-accent px-4 text-sm font-bold text-bg" href="/log">Log a session</Link></div>}
       <div className="mt-6"><GenerateCardForm /></div>
     </section>
   );

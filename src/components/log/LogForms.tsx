@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createLiftLog, upsertBodyLog, type LogActionState } from "@/app/(app)/log/actions";
 import PRCelebration from "@/components/log/PRCelebration";
+import Button from "@/components/ui/Button";
+import Input, { inputStyles } from "@/components/ui/Input";
+import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
 
 type Exercise = { id: number; name: string };
 
@@ -15,15 +18,14 @@ type LogFormsProps = {
   today: string;
 };
 
-const inputClass =
-  "mt-2 min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-base text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30";
+const inputClass = inputStyles.replace("bg-bg", "bg-surface");
 
 const initialState: LogActionState = { ok: false };
 
 function ErrorMessage({ error }: { error?: string }) {
   if (!error) return null;
   return (
-    <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-3 text-sm text-red-200" role="alert">
+    <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">
       {error}
     </p>
   );
@@ -96,15 +98,15 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
 
   return (
     <>
-      {toast && <div className="fixed inset-x-4 top-4 z-50 mx-auto max-w-[448px] rounded-xl border border-lime-400/40 bg-zinc-900 px-4 py-3 text-sm font-semibold text-lime-300 shadow-2xl" role="status">{toast}</div>}
+      {toast && <div className="fixed inset-x-4 top-4 z-50 mx-auto max-w-[448px] rounded-xl border border-accent bg-surface px-4 py-4 text-sm font-semibold text-accent " role="status">{toast}</div>}
       {celebration && (
         <div className="pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto max-w-[448px]">
           <PRCelebration celebrationId={celebration.id} exerciseName={celebration.exerciseName} e1rm={celebration.e1rm} />
         </div>
       )}
-      <div className="flex rounded-xl bg-zinc-900 p-1" role="tablist" aria-label="Log type">
+      <div className={segmentedControlStyles} role="tablist" aria-label="Log type">
         <Link
-          className={`flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition ${activeTab === "lift" ? "bg-lime-400 text-zinc-950" : "text-zinc-400 hover:text-zinc-100"}`}
+          className={segmentedItemStyles(activeTab === "lift", "flex-1")}
           href="/log?tab=lift"
           role="tab"
           aria-selected={activeTab === "lift"}
@@ -112,7 +114,7 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
           Lift
         </Link>
         <Link
-          className={`flex min-h-11 flex-1 items-center justify-center rounded-lg text-sm font-semibold transition ${activeTab === "bodyweight" ? "bg-lime-400 text-zinc-950" : "text-zinc-400 hover:text-zinc-100"}`}
+          className={segmentedItemStyles(activeTab === "bodyweight", "flex-1")}
           href="/log?tab=bodyweight"
           role="tab"
           aria-selected={activeTab === "bodyweight"}
@@ -122,8 +124,8 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
       </div>
 
       {activeTab === "lift" ? (
-        <form ref={liftFormRef} action={liftAction} className="mt-6 space-y-5">
-          <label className="block text-sm font-medium text-zinc-200">
+        <form ref={liftFormRef} action={liftAction} className="mt-6 space-y-6">
+          <label className="block text-sm font-medium text-primary">
             Exercise
             <select className={inputClass} name="exercise_id" value={selectedExercise} onChange={(event) => updateExercise(event.target.value)} required>
               <option value="" disabled>
@@ -137,76 +139,76 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
             </select>
           </label>
 
-          <label className="block text-sm font-medium text-zinc-200">
+          <label className="block text-sm font-medium text-primary">
             Date
-            <input className={inputClass} name="performed_on" type="date" defaultValue={today} required />
+            <Input className="bg-surface" name="performed_on" type="date" defaultValue={today} required />
           </label>
 
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-sm font-medium text-zinc-200">
+          <div className="grid grid-cols-2 gap-4">
+            <label className="block text-sm font-medium text-primary">
               Sets
-              <input className={inputClass} name="sets" type="number" inputMode="numeric" min="1" max="20" step="1" defaultValue="3" required />
+              <Input className="bg-surface" name="sets" type="number" inputMode="numeric" min="1" max="20" step="1" defaultValue="3" required />
             </label>
-            <label className="block text-sm font-medium text-zinc-200">
+            <label className="block text-sm font-medium text-primary">
               Reps
-              <input className={inputClass} name="reps" type="number" inputMode="numeric" min="1" max="50" step="1" defaultValue="5" required />
+              <Input className="bg-surface" name="reps" type="number" inputMode="numeric" min="1" max="50" step="1" defaultValue="5" required />
             </label>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-zinc-200" htmlFor="lift-weight">
+            <label className="block text-sm font-medium text-primary" htmlFor="lift-weight">
               Weight (kg)
             </label>
             <div className="mt-2 flex items-center gap-2">
-              <button className="min-h-11 min-w-11 rounded-xl border border-zinc-700 text-xl text-zinc-200 hover:border-lime-400" type="button" onClick={() => adjustWeight(-2.5)} aria-label="Decrease weight by 2.5 kilograms">
+              <Button className="min-w-11 px-0 text-xl" variant="secondary" type="button" onClick={() => adjustWeight(-2.5)} aria-label="Decrease weight by 2.5 kilograms">
                 −
-              </button>
-              <input id="lift-weight" className={`${inputClass} mt-0 text-center`} name="weight_kg" type="number" inputMode="decimal" min="0" max="600" step="0.5" value={liftWeight} onChange={(event) => setLiftWeight(event.target.value)} required />
-              <button className="min-h-11 min-w-11 rounded-xl border border-zinc-700 text-xl text-zinc-200 hover:border-lime-400" type="button" onClick={() => adjustWeight(2.5)} aria-label="Increase weight by 2.5 kilograms">
+              </Button>
+              <Input id="lift-weight" className="mt-0 bg-surface text-center" name="weight_kg" type="number" inputMode="decimal" min="0" max="600" step="0.5" value={liftWeight} onChange={(event) => setLiftWeight(event.target.value)} required />
+              <Button className="min-w-11 px-0 text-xl" variant="secondary" type="button" onClick={() => adjustWeight(2.5)} aria-label="Increase weight by 2.5 kilograms">
                 +
-              </button>
+              </Button>
             </div>
           </div>
 
-          <label className="block text-sm font-medium text-zinc-200">
-            Note <span className="font-normal text-zinc-500">(optional)</span>
-            <input className={inputClass} name="note" placeholder="How did it feel?" />
+          <label className="block text-sm font-medium text-primary">
+            Note <span className="font-normal text-muted">(optional)</span>
+            <Input className="bg-surface" name="note" placeholder="How did it feel?" />
           </label>
 
-          <label className="block text-sm font-medium text-zinc-200">
-            Caption <span className="font-normal text-zinc-500">(optional)</span>
-            <textarea className={`${inputClass} min-h-20 py-3`} name="caption" rows={2} placeholder="Share context with your followers" />
+          <label className="block text-sm font-medium text-primary">
+            Caption <span className="font-normal text-muted">(optional)</span>
+            <textarea className={`${inputClass} min-h-20 py-4`} name="caption" rows={2} placeholder="Share context with your followers" />
           </label>
 
           <VisibilityToggle defaultChecked={defaultVisibility === "followers"} />
           <ErrorMessage error={liftState.error} />
-          <button className="min-h-12 w-full rounded-xl bg-lime-400 px-4 font-semibold text-zinc-950 transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={liftPending || exercises.length === 0}>
+          <Button className="w-full" size="lg" type="submit" disabled={liftPending || exercises.length === 0}>
             {liftPending ? "Saving…" : "Log lift"}
-          </button>
+          </Button>
         </form>
       ) : (
-        <form ref={bodyFormRef} action={bodyAction} className="mt-6 space-y-5">
-          <label className="block text-sm font-medium text-zinc-200">
+        <form ref={bodyFormRef} action={bodyAction} className="mt-6 space-y-6">
+          <label className="block text-sm font-medium text-primary">
             Date
-            <input className={inputClass} name="logged_on" type="date" defaultValue={today} required />
+            <Input className="bg-surface" name="logged_on" type="date" defaultValue={today} required />
           </label>
 
-          <label className="block text-sm font-medium text-zinc-200">
+          <label className="block text-sm font-medium text-primary">
             Bodyweight (kg)
-            <input className={inputClass} name="weight_kg" type="number" inputMode="decimal" min="30" max="300" step="0.1" placeholder="80.0" required />
+            <Input className="bg-surface" name="weight_kg" type="number" inputMode="decimal" min="30" max="300" step="0.1" placeholder="80.0" required />
           </label>
 
-          <label className="block text-sm font-medium text-zinc-200">
-            Caption <span className="font-normal text-zinc-500">(optional)</span>
-            <textarea className={`${inputClass} min-h-20 py-3`} name="caption" rows={2} placeholder="Share context with your followers" />
+          <label className="block text-sm font-medium text-primary">
+            Caption <span className="font-normal text-muted">(optional)</span>
+            <textarea className={`${inputClass} min-h-20 py-4`} name="caption" rows={2} placeholder="Share context with your followers" />
           </label>
 
           <VisibilityToggle defaultChecked={defaultVisibility === "followers"} />
           <ErrorMessage error={bodyState.error} />
-          <button className="min-h-12 w-full rounded-xl bg-lime-400 px-4 font-semibold text-zinc-950 transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={bodyPending}>
+          <Button className="w-full" size="lg" type="submit" disabled={bodyPending}>
             {bodyPending ? "Saving…" : "Log bodyweight"}
-          </button>
-          {bodyState.ok && <p className="text-center text-sm text-lime-300" role="status">Bodyweight saved.</p>}
+          </Button>
+          {bodyState.ok && <p className="text-center text-sm text-secondary" role="status">Bodyweight saved.</p>}
         </form>
       )}
     </>
@@ -215,11 +217,11 @@ export default function LogForms({ activeTab, exercises, defaultVisibility, toda
 
 function VisibilityToggle({ defaultChecked }: { defaultChecked: boolean }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-3">
-      <input className="mt-1 h-4 w-4 accent-lime-400" type="checkbox" name="visibility" value="followers" defaultChecked={defaultChecked} />
+    <label className="flex min-h-11 cursor-pointer items-start gap-4 rounded-xl border border-border bg-surface px-4 py-4">
+      <input className="mt-1 h-4 w-4 accent-accent" type="checkbox" name="visibility" value="followers" defaultChecked={defaultChecked} />
       <span>
-        <span className="block text-sm font-medium text-zinc-100">Share with followers</span>
-        <span className="block text-xs text-zinc-500">Leave off to keep this entry private.</span>
+        <span className="block text-sm font-medium text-primary">Share with followers</span>
+        <span className="block text-xs text-muted">Leave off to keep this entry private.</span>
       </span>
       <input type="hidden" name="visibility" value="private" />
     </label>

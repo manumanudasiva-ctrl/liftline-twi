@@ -36,12 +36,12 @@ export default async function OnboardingPage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-8">
+    <main className="min-h-screen bg-bg px-4 py-8">
       <div className="mx-auto w-full max-w-[480px]">
         <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-lime-400">LiftLine</p>
-          <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] text-zinc-100">Build your training identity.</h1>
-          <p className="mt-3 text-zinc-400">Three quick choices, then you can start logging.</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted">LiftLine</p>
+          <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-primary">Build your training identity.</h1>
+          <p className="mt-4 text-secondary">Three quick choices, then you can start logging.</p>
         </div>
         <ProfileForm initialValues={initialValues} mode="onboarding" />
       </div>

@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Button from "@/components/ui/Button";
+import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
 
 type Mode = "signin" | "signup";
 
@@ -55,18 +57,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-4 py-8">
+    <main className="min-h-screen bg-bg px-4 py-8">
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[480px] flex-col justify-center">
         <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-lime-400">LiftLine</p>
-          <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] text-zinc-100">LiftLine — progress, not likes.</h1>
-          <p className="mt-3 max-w-sm text-zinc-400">Keep your training goals, progress and privacy in one place.</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted">LiftLine</p>
+          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.05em] text-primary">LiftLine — progress, not likes.</h1>
+          <p className="mt-4 max-w-sm text-secondary">Keep your training goals, progress and privacy in one place.</p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 shadow-2xl shadow-black/30 sm:p-6">
-          <div className="grid grid-cols-2 rounded-xl bg-zinc-950 p-1" role="tablist" aria-label="Authentication mode">
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-2xl shadow-black/30 sm:p-6">
+          <div className={`${segmentedControlStyles} grid grid-cols-2`} role="tablist" aria-label="Authentication mode">
             <button
-              className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${mode === "signin" ? "bg-zinc-800 text-zinc-100" : "text-zinc-500 hover:text-zinc-200"}`}
+              className={segmentedItemStyles(mode === "signin")}
               type="button"
               role="tab"
               aria-selected={mode === "signin"}
@@ -75,7 +77,7 @@ export default function LoginPage() {
               Sign in
             </button>
             <button
-              className={`min-h-11 rounded-lg px-3 text-sm font-semibold transition ${mode === "signup" ? "bg-zinc-800 text-zinc-100" : "text-zinc-500 hover:text-zinc-200"}`}
+              className={segmentedItemStyles(mode === "signup")}
               type="button"
               role="tab"
               aria-selected={mode === "signup"}
@@ -87,10 +89,10 @@ export default function LoginPage() {
 
           <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
             {mode === "signup" && (
-              <label className="block text-sm font-medium text-zinc-200">
+              <label className="block text-sm font-medium text-primary">
                 Display name
                 <input
-                  className="mt-2 min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-base outline-none placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30"
+                  className="mt-2 min-h-11 w-full rounded-xl border border-border bg-bg px-4 text-base outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent"
                   type="text"
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
@@ -100,10 +102,10 @@ export default function LoginPage() {
               </label>
             )}
 
-            <label className="block text-sm font-medium text-zinc-200">
+            <label className="block text-sm font-medium text-primary">
               Email
               <input
-                className="mt-2 min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-base outline-none placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30"
+                className="mt-2 min-h-11 w-full rounded-xl border border-border bg-bg px-4 text-base outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent"
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -112,10 +114,10 @@ export default function LoginPage() {
               />
             </label>
 
-            <label className="block text-sm font-medium text-zinc-200">
+            <label className="block text-sm font-medium text-primary">
               Password
               <input
-                className="mt-2 min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-base outline-none placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30"
+                className="mt-2 min-h-11 w-full rounded-xl border border-border bg-bg px-4 text-base outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent"
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -126,19 +128,20 @@ export default function LoginPage() {
             </label>
 
             {error && (
-              <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-3 text-sm text-red-200" role="alert">
+              <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">
                 {error}
               </p>
             )}
-            {message && <p className="rounded-xl border border-lime-400/30 bg-lime-400/10 px-3 py-3 text-sm text-lime-200">{message}</p>}
+            {message && <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning">{message}</p>}
 
-            <button
-              className="min-h-12 w-full rounded-xl bg-lime-400 px-4 font-semibold text-zinc-950 transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60"
+            <Button
+              className="w-full"
+              size="lg"
               type="submit"
               disabled={isPending}
             >
               {isPending ? "Working…" : mode === "signin" ? "Sign in" : "Create account"}
-            </button>
+            </Button>
           </form>
         </div>
       </div>

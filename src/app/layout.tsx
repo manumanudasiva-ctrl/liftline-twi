@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
+import { designTokens } from "@/lib/design-tokens";
 import "./globals.css";
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+});
 
 export const metadata: Metadata = {
   title: "LiftLine",
@@ -13,15 +20,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: "#a3e635",
+  themeColor: designTokens.bg,
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className="bg-zinc-950 text-zinc-100 antialiased">{children}</body>
+    <html lang="en" className={geist.variable}>
+      <body className="bg-bg text-primary antialiased">{children}</body>
     </html>
   );
 }

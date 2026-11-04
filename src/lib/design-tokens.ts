@@ -1,0 +1,17 @@
+export const designTokens = {
+  bg: "rgb(11 11 13)",
+  surface: "rgb(20 20 23)",
+  surface2: "rgb(28 28 33)",
+  border: "rgb(38 38 44)",
+  primary: "rgb(245 245 244)",
+  secondary: "rgb(161 161 170)",
+  muted: "rgb(139 139 148)",
+  accent: "rgb(198 243 107)",
+  warning: "rgb(251 191 36)",
+  danger: "rgb(143 61 70)",
+  dangerForeground: "rgb(245 245 244)",
+  lifting: "rgb(198 243 107)",
+  calisthenics: "rgb(125 211 252)",
+  cardio: "rgb(251 146 60)",
+  mobility: "rgb(196 181 253)",
+} as const;

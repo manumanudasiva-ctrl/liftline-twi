@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import DeleteLogForm from "@/components/log/DeleteLogForm";
 import LogForms from "@/components/log/LogForms";
-import { todayMadrid } from "@/lib/dates";
+import Card from "@/components/ui/Card";
+import { formatMadridDate, todayMadrid } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
 type LogPageProps = {
@@ -63,11 +64,11 @@ export default async function LogPage({ searchParams }: LogPageProps) {
     .slice(0, 15);
 
   return (
-    <section className="py-5">
+    <section className="py-6">
       <div className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Progress log</p>
-        <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] text-zinc-100">Record the work.</h1>
-        <p className="mt-3 text-zinc-400">A quick log turns training into a trend you can actually see.</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Progress log</p>
+        <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-primary">Record the work.</h1>
+        <p className="mt-4 text-secondary">A quick log turns training into a trend you can actually see.</p>
       </div>
 
       <LogForms
@@ -79,25 +80,25 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       />
 
       <section className="mt-10" aria-labelledby="recent-heading">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="recent-heading" className="text-xl font-semibold text-zinc-100">Recent</h2>
-          <span className="text-xs text-zinc-500">Last 15 entries</span>
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="recent-heading" className="text-xl font-semibold text-primary">Recent</h2>
+          <span className="text-xs text-muted">Last 15 entries</span>
         </div>
         {recent.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-zinc-700 px-4 py-6 text-sm text-zinc-500">Your recent logs will appear here.</div>
+          <div className="mt-4 rounded-2xl border border-dashed border-border px-4 py-6 text-sm text-muted">Your recent logs will appear here.</div>
         ) : (
-          <div className="mt-3 divide-y divide-zinc-800 rounded-2xl border border-zinc-800 bg-zinc-900/50">
+          <Card className="mt-4 divide-y divide-border p-0">
             {recent.map((log) => (
-              <div className="flex items-center justify-between gap-3 px-4 py-3" key={`${log.type}-${log.id}`}>
+              <div className="flex items-center justify-between gap-4 px-4 py-4" key={`${log.type}-${log.id}`}>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-200">{log.title}</p>
-                  <p className="mt-1 truncate text-xs text-zinc-500">{log.detail}</p>
-                  <time className="mt-1 block text-xs text-zinc-600" dateTime={log.date}>{log.date}</time>
+                  <p className="truncate text-sm font-medium text-primary">{log.title}</p>
+                  <p className="mt-1 truncate text-xs text-muted">{log.detail}</p>
+                  <time className="mt-1 block text-xs text-muted" dateTime={log.date}>{formatMadridDate(log.date)}</time>
                 </div>
                 <DeleteLogForm id={log.id} logType={log.type} />
               </div>
             ))}
-          </div>
+          </Card>
         )}
       </section>
     </section>

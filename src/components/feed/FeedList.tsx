@@ -6,6 +6,7 @@ import PostCard from "@/components/feed/PostCard";
 import { loadMoreFeed, type FeedActionState } from "@/app/(app)/feed/actions";
 import type { FeedCommenters, FeedPost } from "@/components/feed/types";
 import type { CommentTag } from "@/components/feed/TagChip";
+import Button from "@/components/ui/Button";
 
 const initialState: FeedActionState = { ok: false, posts: [], checkinUrls: {} };
 
@@ -35,9 +36,9 @@ export default function FeedList({ initialPosts, initialCheckinUrls, initialComm
 
   if (posts.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-zinc-700 px-4 py-10 text-center">
-        <p className="text-zinc-300">Your feed is quiet.</p>
-        <Link className="mt-3 inline-block font-semibold text-lime-400 hover:text-lime-300" href="/people">Find training partners →</Link>
+      <div className="rounded-2xl border border-dashed border-border px-4 py-10 text-center">
+        <p className="text-secondary">Your feed is quiet.</p>
+        <Link className="mt-4 inline-block font-semibold text-primary hover:text-secondary" href="/people">Find training partners →</Link>
       </div>
     );
   }
@@ -47,13 +48,13 @@ export default function FeedList({ initialPosts, initialCheckinUrls, initialComm
   return (
     <div className="space-y-4">
       {posts.map((post) => <PostCard key={post.post_id} post={post} checkinUrl={post.checkin_photo_path ? checkinUrls[post.checkin_photo_path] : undefined} commentTags={commentTags[post.post_id]} tagCommenters={tagCommenters[post.post_id]} />)}
-      {state.error && <p className="text-sm text-red-300" role="alert">{state.error}</p>}
+      {state.error && <p className="text-sm text-warning" role="alert">{state.error}</p>}
       {hasMore && before && (
         <form action={action}>
           <input type="hidden" name="before" value={before} />
-          <button className="min-h-11 w-full rounded-xl border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-200 hover:border-lime-400 hover:text-lime-400 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={pending}>
+          <Button className="w-full" variant="secondary" type="submit" disabled={pending}>
             {pending ? "Loading…" : "Load more"}
-          </button>
+          </Button>
         </form>
       )}
     </div>

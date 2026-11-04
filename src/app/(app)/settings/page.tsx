@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import ProfileForm, { type ProfileFormValues } from "@/components/ProfileForm";
 import { createClient } from "@/lib/supabase/server";
+import Button from "@/components/ui/Button";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -38,17 +39,17 @@ export default async function SettingsPage() {
   };
 
   return (
-    <section className="py-5">
+    <section className="py-6">
       <div className="mb-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Profile settings</p>
-        <h1 className="mt-2 text-3xl font-black tracking-[-0.04em] text-zinc-100">Control your profile.</h1>
-        <p className="mt-2 text-sm leading-6 text-zinc-400">Your privacy choices are yours to change.</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Profile settings</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-primary">Control your profile.</h1>
+        <p className="mt-2 text-sm leading-6 text-secondary">Your privacy choices are yours to change.</p>
       </div>
       <ProfileForm initialValues={initialValues} mode="settings" />
       <form action="/auth/signout" method="post" className="mt-4">
-        <button className="min-h-11 w-full rounded-xl border border-zinc-700 px-4 font-semibold text-zinc-300 transition hover:border-zinc-500 hover:text-zinc-100" type="submit">
+        <Button className="w-full" variant="secondary" type="submit">
           Sign out
-        </button>
+        </Button>
       </form>
     </section>
   );

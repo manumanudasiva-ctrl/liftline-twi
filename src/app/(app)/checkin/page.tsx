@@ -3,6 +3,7 @@ import CheckinCapture from "@/components/checkin/CheckinCapture";
 import { createClient } from "@/lib/supabase/server";
 import { formatMadridDate, todayMadrid } from "@/lib/dates";
 import { signCheckinUrls } from "@/lib/storage";
+import Card from "@/components/ui/Card";
 
 export default async function CheckinPage() {
   const supabase = await createClient();
@@ -22,25 +23,25 @@ export default async function CheckinPage() {
     : { data: null };
 
   return (
-    <section className="py-5">
+    <section className="py-6">
       <div className="mb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Daily check-in</p>
-        <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] text-zinc-100">Show up today.</h1>
-        <p className="mt-3 text-zinc-400">One in-app gym photo keeps your training log honest.</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Daily check-in</p>
+        <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-primary">Show up today.</h1>
+        <p className="mt-4 text-secondary">One in-app gym photo keeps your training log honest.</p>
       </div>
 
       {checkin ? (
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+        <Card>
           {imageUrl && <img className="aspect-square w-full rounded-2xl object-cover" src={imageUrl} alt="Today’s gym check-in" />}
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-lime-400 px-3 py-1 text-xs font-bold text-zinc-950" title="Captured in-app on this date, one per day">
+            <span className="rounded-full border border-border bg-surface-2 px-4 py-1 text-xs font-bold text-primary" title="Captured in-app on this date, one per day">
               ✓ Same-day check-in · {formatMadridDate(checkin.checkin_date)}
             </span>
-            <span className="text-xs text-zinc-500">Captured in-app on this date, one per day</span>
+            <span className="text-xs text-muted">Captured in-app on this date, one per day</span>
           </div>
-          {post?.caption && <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{post.caption}</p>}
-          <p className="mt-5 text-sm font-medium text-zinc-400">See you tomorrow.</p>
-        </div>
+          {post?.caption && <p className="mt-4 whitespace-pre-wrap text-sm text-secondary">{post.caption}</p>}
+          <p className="mt-6 text-sm font-medium text-secondary">See you tomorrow.</p>
+        </Card>
       ) : (
         <CheckinCapture userId={user.id} defaultVisibility={settings?.default_visibility ?? "private"} />
       )}

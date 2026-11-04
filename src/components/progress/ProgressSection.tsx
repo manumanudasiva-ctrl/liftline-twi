@@ -14,9 +14,9 @@ type ProgressSummary = {
 export default async function ProgressSection({ summary }: { summary: ProgressSummary }) {
   if (!summary.can_view_progress) {
     return (
-      <div className="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-        <p className="font-medium text-zinc-100">This profile is private</p>
-        <p className="mt-1 text-sm text-zinc-500">Progress is shared only with approved followers.</p>
+      <div className="mt-4 rounded-2xl border border-border bg-surface p-4">
+        <p className="font-medium text-primary">This profile is private</p>
+        <p className="mt-1 text-sm text-muted">Progress is shared only with approved followers.</p>
       </div>
     );
   }
@@ -33,9 +33,9 @@ export default async function ProgressSection({ summary }: { summary: ProgressSu
 
   if (progress.length === 0) {
     return (
-      <div className="mt-3 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/30 p-4">
-        <p className="font-medium text-zinc-100">No progress logged yet.</p>
-        {summary.is_me && <Link className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-lime-400 px-3 text-sm font-semibold text-zinc-950" href="/log">Log your first set</Link>}
+      <div className="mt-4 rounded-2xl border border-dashed border-border bg-surface p-4">
+        <p className="font-medium text-primary">No progress logged yet.</p>
+        {summary.is_me && <Link className="mt-4 inline-flex min-h-10 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-bg" href="/log">Log your first set</Link>}
       </div>
     );
   }
