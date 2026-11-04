@@ -1,0 +1,15 @@
+export const designTokens = {
+  bg: "#0B0B0D",
+  surface: "#141417",
+  surface2: "#1C1C21",
+  border: "#26262C",
+  primary: "#F5F5F4",
+  secondary: "#A1A1AA",
+  muted: "#8B8B94",
+  accent: "#C6F36B",
+  warning: "#FBBF24",
+  lifting: "#C6F36B",
+  calisthenics: "#7DD3FC",
+  cardio: "#FB923C",
+  mobility: "#C4B5FD",
+} as const;

@@ -6,8 +6,8 @@ import { approveFollow, declineOrRemove, requestFollow, unfollow, type FollowAct
 const initialState: FollowActionState = { ok: false };
 
 function ActionMessage({ state }: { state: FollowActionState }) {
-  if (state.error) return <span className="text-xs text-red-300" role="alert">{state.error}</span>;
-  if (state.ok && state.message) return <span className="text-xs text-lime-300" role="status">{state.message}</span>;
+  if (state.error) return <span className="text-xs text-warning" role="alert">{state.error}</span>;
+  if (state.ok && state.message) return <span className="text-xs text-secondary" role="status">{state.message}</span>;
   return null;
 }
 
@@ -36,7 +36,7 @@ export function FollowButton({ targetId, status }: { targetId: string; status: "
       <div className="flex flex-col items-end gap-1">
         <form action={unfollowAction}>
           <input type="hidden" name="target_id" value={targetId} />
-          <button className="min-h-11 rounded-xl border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-300 hover:border-red-400 hover:text-red-300 disabled:opacity-60" type="submit" disabled={unfollowPending}>
+          <button className="min-h-11 rounded-xl border border-border px-4 py-2 text-sm font-medium text-secondary hover:border-warning hover:text-warning disabled:opacity-60" type="submit" disabled={unfollowPending}>
             {unfollowPending ? "Removing…" : "Following"}
           </button>
         </form>
@@ -48,7 +48,7 @@ export function FollowButton({ targetId, status }: { targetId: string; status: "
   if (status === "pending") {
     return (
       <div className="flex flex-col items-end gap-1">
-        <span className="rounded-xl border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-500">Requested</span>
+        <span className="rounded-xl border border-border px-4 py-2 text-sm font-medium text-muted">Requested</span>
         <ActionMessage state={{ ...state, message: acknowledgedMessage }} />
       </div>
     );
@@ -58,7 +58,7 @@ export function FollowButton({ targetId, status }: { targetId: string; status: "
     <div className="flex flex-col items-end gap-1">
       <form action={action}>
         <input type="hidden" name="target_id" value={targetId} />
-        <button className="min-h-11 rounded-xl bg-lime-400 px-3 py-2 text-sm font-semibold text-zinc-950 hover:bg-lime-300 disabled:opacity-60" type="submit" disabled={pending}>
+        <button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-bg hover:opacity-90 disabled:opacity-60" type="submit" disabled={pending}>
           {pending ? "Sending…" : "Follow"}
         </button>
       </form>
@@ -79,7 +79,7 @@ export function ApproveRequestForm({ followerId }: { followerId: string }) {
     <div className="flex flex-col items-end gap-1">
       <form action={action}>
         <input type="hidden" name="follower_id" value={followerId} />
-        <button className="min-h-11 rounded-xl bg-lime-400 px-3 py-2 text-sm font-semibold text-zinc-950 hover:bg-lime-300 disabled:opacity-60" type="submit" disabled={pending}>
+        <button className="min-h-11 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-bg hover:opacity-90 disabled:opacity-60" type="submit" disabled={pending}>
           {pending ? "Approving…" : "Approve"}
         </button>
       </form>
@@ -100,7 +100,7 @@ export function DeclineForm({ followerId, label = "Decline" }: { followerId: str
     <div className="flex flex-col items-end gap-1">
       <form action={action}>
         <input type="hidden" name="follower_id" value={followerId} />
-        <button className="min-h-11 rounded-xl border border-zinc-700 px-3 py-2 text-sm font-medium text-zinc-300 hover:border-red-400 hover:text-red-300 disabled:opacity-60" type="submit" disabled={pending}>
+        <button className="min-h-11 rounded-xl border border-border px-4 py-2 text-sm font-medium text-secondary hover:border-warning hover:text-warning disabled:opacity-60" type="submit" disabled={pending}>
           {pending ? "Removing…" : label}
         </button>
       </form>

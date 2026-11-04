@@ -43,27 +43,27 @@ export default async function PostPage({ params, searchParams }: { params: Promi
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <section className="py-5">
-      <Link className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100" href="/feed">
+    <section className="py-6">
+      <Link className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-secondary hover:bg-surface hover:text-primary" href="/feed">
         <ArrowLeft size={16} aria-hidden="true" />
         Feed
       </Link>
-      <div className="mt-4 space-y-3">
+      <div className="mt-4 space-y-4">
         <div className="flex items-center gap-2 px-1">
-          <MessageCircle className="text-lime-400" size={16} aria-hidden="true" />
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Training post</p>
+          <MessageCircle className="text-muted" size={16} aria-hidden="true" />
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Training post</p>
         </div>
         <PostCard post={feedPost} checkinUrl={feedPost.checkin_photo_path ? checkinUrls[feedPost.checkin_photo_path] : undefined} />
       </div>
       <CommentComposer postId={id} />
 
       <section className="mt-8" aria-labelledby="comments-heading">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime-400">Community notes</p>
-            <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] text-zinc-100" id="comments-heading">Feedback</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Community notes</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-primary" id="comments-heading">Feedback</h2>
           </div>
-          <span className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-sm font-bold text-zinc-400">{comments.length}</span>
+          <span className="rounded-full border border-border bg-surface px-4 py-1 text-sm font-bold text-secondary">{comments.length}</span>
         </div>
         <nav className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Filter feedback">
           <TagFilterLink id={id} label="All" active={!selectedTag} />
@@ -72,22 +72,22 @@ export default async function PostPage({ params, searchParams }: { params: Promi
           <TagFilterLink id={id} label="Nutrition ideas" tag="nutrition_idea" active={selectedTag === "nutrition_idea"} />
         </nav>
 
-        {commentsError ? <p className="mt-4 text-sm text-red-300" role="alert">Could not load feedback.</p> : comments.length === 0 ? <p className="mt-6 text-sm text-zinc-500">No feedback yet.</p> : (
-          <ol className="mt-4 space-y-3">
+        {commentsError ? <p className="mt-4 text-sm text-warning" role="alert">Could not load feedback.</p> : comments.length === 0 ? <p className="mt-6 text-sm text-muted">No feedback yet.</p> : (
+          <ol className="mt-4 space-y-4">
             {comments.map((comment) => {
               const author = authorsById.get(comment.author_id);
               const canDelete = comment.author_id === user?.id || feedPost.author_id === user?.id;
               return (
-                <li className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4" key={comment.id}>
-                  <div className="flex items-start justify-between gap-3">
+                <li className="rounded-2xl border border-border bg-surface p-4" key={comment.id}>
+                  <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="font-medium text-zinc-100">{author?.display_name ?? "LiftLine member"}</p>
-                      {author?.username && <p className="text-xs text-zinc-500">@{author.username}</p>}
+                      <p className="font-medium text-primary">{author?.display_name ?? "LiftLine member"}</p>
+                      {author?.username && <p className="text-xs text-muted">@{author.username}</p>}
                     </div>
                     <TagChip tag={comment.tag} />
                   </div>
-                  <p className="mt-3 whitespace-pre-wrap text-sm text-zinc-300">{comment.body}</p>
-                  {canDelete && <div className="mt-3 flex justify-end"><DeleteCommentButton commentId={comment.id} postId={id} /></div>}
+                  <p className="mt-4 whitespace-pre-wrap text-sm text-secondary">{comment.body}</p>
+                  {canDelete && <div className="mt-4 flex justify-end"><DeleteCommentButton commentId={comment.id} postId={id} /></div>}
                 </li>
               );
             })}
@@ -100,5 +100,5 @@ export default async function PostPage({ params, searchParams }: { params: Promi
 
 function TagFilterLink({ id, label, tag, active }: { id: string; label: string; tag?: CommentTag; active: boolean }) {
   const href = tag ? `/p/${id}?tag=${tag}` : `/p/${id}`;
-  return <Link className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition ${active ? "border-lime-400 bg-lime-400/10 text-lime-300" : "border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"}`} href={href}>{label}</Link>;
+  return <Link className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition ${active ? "border-accent bg-accent text-bg" : "border-border text-secondary hover:border-border hover:text-primary"}`} href={href}>{label}</Link>;
 }

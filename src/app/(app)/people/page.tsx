@@ -49,23 +49,23 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const profile = (id: string) => peopleById.get(id);
 
   return (
-    <section className="py-5">
-      <div className="mb-6 flex items-center justify-between gap-3">
+    <section className="py-6">
+      <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <Link className="text-sm text-zinc-500 hover:text-zinc-200" href="/feed">← Feed</Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-100">People</h1>
+          <Link className="text-sm text-muted hover:text-primary" href="/feed">← Feed</Link>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-primary">People</h1>
         </div>
       </div>
 
       <form className="flex gap-2" method="get">
         <label className="sr-only" htmlFor="people-search">Search people</label>
-        <input className="min-h-11 min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-base text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30" id="people-search" name="q" defaultValue={query} placeholder="Search username or name" />
-        <button className="min-h-11 rounded-xl bg-lime-400 px-4 text-sm font-semibold text-zinc-950 hover:bg-lime-300" type="submit">Search</button>
+        <input className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface px-4 text-base text-primary outline-none placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent" id="people-search" name="q" defaultValue={query} placeholder="Search username or name" />
+        <button className="min-h-11 rounded-xl bg-accent px-4 text-sm font-semibold text-bg hover:opacity-90" type="submit">Search</button>
       </form>
 
       {query && (
         <PeopleSection title="Search results">
-          {searchPeople.length === 0 ? <li className="px-1 py-4 text-sm text-zinc-500">No people found. Try another name.</li> : searchPeople.map((person) => {
+          {searchPeople.length === 0 ? <li className="px-1 py-4 text-sm text-muted">No people found. Try another name.</li> : searchPeople.map((person) => {
             const relation = relationFor(person.id);
             return <ProfileRow key={person.id} person={person} status={relation?.status ?? null} incomingPending={incomingFor(person.id)} />;
           })}
@@ -73,12 +73,12 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       )}
 
       <PeopleSection title="Requests" count={requests.length}>
-        {requests.length === 0 ? <p className="px-1 py-4 text-sm text-zinc-500">No pending requests. Search for a training partner to grow your circle.</p> : requests.map((relation) => {
+        {requests.length === 0 ? <p className="px-1 py-4 text-sm text-muted">No pending requests. Search for a training partner to grow your circle.</p> : requests.map((relation) => {
           const person = profile(relation.follower_id);
           if (!person) return null;
           return (
-            <li className="flex items-center gap-3 border-b border-zinc-800 py-3 last:border-b-0" key={person.id}>
-              <div className="min-w-0 flex-1"><Link className="font-medium text-zinc-100 hover:text-lime-400" href={`/u/${person.username}`}>{person.display_name}</Link><p className="text-xs text-zinc-500">@{person.username}</p></div>
+            <li className="flex items-center gap-4 border-b border-border py-4 last:border-b-0" key={person.id}>
+              <div className="min-w-0 flex-1"><Link className="font-medium text-primary hover:text-primary" href={`/u/${person.username}`}>{person.display_name}</Link><p className="text-xs text-muted">@{person.username}</p></div>
               <div className="flex gap-2"><ApproveRequestForm followerId={person.id} /><DeclineForm followerId={person.id} /></div>
             </li>
           );
@@ -86,7 +86,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </PeopleSection>
 
       <PeopleSection title="Following" count={following.length}>
-        {following.length === 0 ? <li className="px-1 py-4 text-sm text-zinc-500">Your circle is empty. Use the search above to find someone to follow.</li> : following.map((relation) => {
+        {following.length === 0 ? <li className="px-1 py-4 text-sm text-muted">Your circle is empty. Use the search above to find someone to follow.</li> : following.map((relation) => {
           const person = profile(relation.followee_id);
           if (!person) return null;
           return <ProfileRow key={person.id} person={person} status="accepted" />;
@@ -94,12 +94,12 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </PeopleSection>
 
       <PeopleSection title="Followers" count={followers.length}>
-        {followers.length === 0 ? <li className="px-1 py-4 text-sm text-zinc-500">No accepted followers yet. Keep showing up and share your progress when ready.</li> : followers.map((relation) => {
+        {followers.length === 0 ? <li className="px-1 py-4 text-sm text-muted">No accepted followers yet. Keep showing up and share your progress when ready.</li> : followers.map((relation) => {
           const person = profile(relation.follower_id);
           if (!person) return null;
           return (
-            <li className="flex items-center gap-3 border-b border-zinc-800 py-3 last:border-b-0" key={person.id}>
-              <div className="min-w-0 flex-1"><Link className="font-medium text-zinc-100 hover:text-lime-400" href={`/u/${person.username}`}>{person.display_name}</Link><p className="text-xs text-zinc-500">@{person.username}</p></div>
+            <li className="flex items-center gap-4 border-b border-border py-4 last:border-b-0" key={person.id}>
+              <div className="min-w-0 flex-1"><Link className="font-medium text-primary hover:text-primary" href={`/u/${person.username}`}>{person.display_name}</Link><p className="text-xs text-muted">@{person.username}</p></div>
               <DeclineForm followerId={person.id} label="Remove" />
             </li>
           );
@@ -112,10 +112,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 function PeopleSection({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section className="mt-8" aria-labelledby={`${title.toLowerCase().replaceAll(" ", "-")}-heading`}>
-      <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-lime-400" id={`${title.toLowerCase().replaceAll(" ", "-")}-heading`}>
-        {title}{count !== undefined && <span className="text-zinc-600">{count}</span>}
+      <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-muted" id={`${title.toLowerCase().replaceAll(" ", "-")}-heading`}>
+        {title}{count !== undefined && <span className="text-muted">{count}</span>}
       </h2>
-      <ul className="rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4">{children}</ul>
+      <ul className="rounded-2xl border border-border bg-surface px-4">{children}</ul>
     </section>
   );
 }

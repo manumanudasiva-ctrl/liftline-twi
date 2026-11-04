@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { createCheckin, type CheckinActionState } from "@/app/(app)/checkin/actions";
 import { createClient } from "@/lib/supabase/client";
 import { todayMadrid } from "@/lib/dates";
+import Button from "@/components/ui/Button";
+import Input, { inputStyles } from "@/components/ui/Input";
 
-const inputClass = "mt-2 min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-base text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/30";
+const inputClass = inputStyles.replace("bg-bg", "bg-surface");
 const initialState: CheckinActionState = { ok: false };
 
 function resizeImage(file: File): Promise<Blob> {
@@ -138,11 +140,11 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
   const busy = uploading || pending;
 
   return (
-    <form ref={formRef} action={action} onSubmit={handleSubmit} className="mt-6 space-y-5">
+    <form ref={formRef} action={action} onSubmit={handleSubmit} className="mt-6 space-y-6">
       <div>
-        <label className="block text-sm font-medium text-zinc-200" htmlFor="checkin-photo">Photo</label>
-        <input
-          className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-lime-400 file:px-3 file:py-2 file:font-semibold file:text-zinc-950`}
+        <label className="block text-sm font-medium text-primary" htmlFor="checkin-photo">Photo</label>
+        <Input
+          className={`${inputClass} file:mr-4 file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-2 file:font-semibold file:text-bg`}
           id="checkin-photo"
           type="file"
           accept="image/*"
@@ -159,14 +161,14 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
       {previewUrl && (
         <div className="relative overflow-hidden rounded-2xl">
           <img key={previewUrl} className="checkin-thumbnail-in aspect-square w-full rounded-2xl object-cover" src={previewUrl} alt="Selected check-in preview" />
-          {showFlash && <div className="checkin-flash-overlay pointer-events-none absolute inset-0 bg-white" data-testid="checkin-flash" aria-hidden="true" />}
+          {showFlash && <div className="checkin-flash-overlay pointer-events-none absolute inset-0 bg-primary" data-testid="checkin-flash" aria-hidden="true" />}
         </div>
       )}
 
-      <label className="block text-sm font-medium text-zinc-200" htmlFor="checkin-caption">
-        Caption <span className="font-normal text-zinc-500">(optional)</span>
+      <label className="block text-sm font-medium text-primary" htmlFor="checkin-caption">
+        Caption <span className="font-normal text-muted">(optional)</span>
         <textarea
-          className={`${inputClass} min-h-20 py-3`}
+          className={`${inputClass} min-h-20 py-4`}
           id="checkin-caption"
           value={caption}
           maxLength={280}
@@ -176,11 +178,11 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
         />
       </label>
 
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-3">
-        <input className="mt-1 h-4 w-4 accent-lime-400" type="checkbox" checked={sharing} onChange={(event) => setSharing(event.target.checked)} disabled={busy} />
+      <label className="flex min-h-11 cursor-pointer items-start gap-4 rounded-xl border border-border bg-surface px-4 py-4">
+        <input className="mt-1 h-4 w-4 accent-accent" type="checkbox" checked={sharing} onChange={(event) => setSharing(event.target.checked)} disabled={busy} />
         <span>
-          <span className="block text-sm font-medium text-zinc-100">Share with followers</span>
-          <span className="block text-xs text-zinc-500">Leave off to keep this check-in private.</span>
+          <span className="block text-sm font-medium text-primary">Share with followers</span>
+          <span className="block text-xs text-muted">Leave off to keep this check-in private.</span>
         </span>
       </label>
 
@@ -188,11 +190,11 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
       <input ref={captionRef} type="hidden" name="caption" />
       <input ref={visibilityRef} type="hidden" name="visibility" />
 
-      <p className="text-xs leading-5 text-zinc-500">Photo must be taken today in-app. One per day. This is what makes your log believable.</p>
-      {error && <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-3 text-sm text-red-200" role="alert">{error}</p>}
-      <button className="min-h-12 w-full rounded-xl bg-lime-400 px-4 font-semibold text-zinc-950 transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={busy}>
+      <p className="text-xs leading-5 text-muted">Photo must be taken today in-app. One per day. This is what makes your log believable.</p>
+      {error && <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">{error}</p>}
+      <Button className="min-h-12 w-full" type="submit" disabled={busy}>
         {uploading ? "Uploading…" : pending ? "Saving…" : "Post today’s check-in"}
-      </button>
+      </Button>
     </form>
   );
 }

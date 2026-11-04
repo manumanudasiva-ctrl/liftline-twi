@@ -4,9 +4,9 @@ import { Apple, Heart, Wrench, type LucideIcon } from "lucide-react";
 export type CommentTag = Database["public"]["Enums"]["comment_tag"];
 
 const tagDetails: Record<CommentTag, { label: string; icon: LucideIcon; className: string }> = {
-  form_tip: { label: "Form tip", icon: Wrench, className: "border-sky-400/40 bg-sky-400/10 text-sky-300" },
-  encouragement: { label: "Encouragement", icon: Heart, className: "border-lime-400/40 bg-lime-400/10 text-lime-300" },
-  nutrition_idea: { label: "Nutrition idea", icon: Apple, className: "border-amber-400/40 bg-amber-400/10 text-amber-300" },
+  form_tip: { label: "Form tip", icon: Wrench, className: "border-calisthenics bg-surface-2 text-calisthenics" },
+  encouragement: { label: "Encouragement", icon: Heart, className: "border-mobility bg-surface-2 text-mobility" },
+  nutrition_idea: { label: "Nutrition idea", icon: Apple, className: "border-cardio bg-surface-2 text-cardio" },
 };
 
 export default function TagChip({ tag }: { tag: CommentTag }) {

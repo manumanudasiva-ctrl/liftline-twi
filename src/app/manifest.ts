@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { designTokens } from "@/lib/design-tokens";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -7,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Progress, not likes.",
     start_url: "/feed",
     display: "standalone",
-    background_color: "#09090b",
-    theme_color: "#a3e635",
+    background_color: designTokens.bg,
+    theme_color: designTokens.bg,
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
