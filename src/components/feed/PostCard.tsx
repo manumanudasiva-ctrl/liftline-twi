@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { FeedCommenters, FeedPost } from "@/components/feed/types";
 import { formatMadridDate, formatMadridDateTime } from "@/lib/dates";
 import TagChip, { type CommentTag } from "@/components/feed/TagChip";
-import { initials } from "@/lib/initials";
 import Card from "@/components/ui/Card";
+import Avatar from "@/components/Avatar";
 
 
 function relativeTime(value: string) {
@@ -51,15 +51,13 @@ function postBody(post: FeedPost) {
   return "Gym check-in";
 }
 
-export default function PostCard({ post, checkinUrl, commentTags = [], tagCommenters = [] }: { post: FeedPost; checkinUrl?: string; commentTags?: CommentTag[]; tagCommenters?: FeedCommenters[string] }) {
+export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = [], tagCommenters = [] }: { post: FeedPost; avatarUrl?: string | null; checkinUrl?: string; commentTags?: CommentTag[]; tagCommenters?: FeedCommenters[string] }) {
   const isLift = post.kind === "lift" || post.kind === "pr";
 
   return (
     <Card as="article" className="press-scale">
       <div className="flex items-center gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-sm font-bold text-primary" aria-label={`${post.display_name} initials`}>
-          {initials(post.display_name)}
-        </div>
+        <Avatar name={post.display_name} src={avatarUrl} />
         <div className="min-w-0 flex-1">
           <Link className="block truncate font-semibold text-primary hover:text-secondary" href={`/u/${post.username}`}>
             {post.display_name}
@@ -93,13 +91,13 @@ export default function PostCard({ post, checkinUrl, commentTags = [], tagCommen
           <div className="flex min-w-0 items-center" data-testid="tag-avatars" aria-label={`${tagCommenters.length} people left feedback tags`}>
             {tagCommenters.slice(0, 3).map((commenter, index) => (
               <Link
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-border bg-surface-2 text-[10px] font-semibold text-secondary ${index > 0 ? "-ml-2" : ""}`}
+                className={`rounded-full ${index > 0 ? "-ml-2" : ""}`}
                 href={`/u/${commenter.username}`}
                 key={commenter.id}
                 title={commenter.display_name}
                 aria-label={commenter.display_name}
               >
-                {initials(commenter.display_name)}
+                <Avatar name={commenter.display_name} src={commenter.avatar_url} size={28} className="border-2 text-secondary" />
               </Link>
             ))}
             {tagCommenters.length > 3 && <span className="-ml-2 flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-border bg-border px-1 text-[10px] font-semibold text-primary">+{tagCommenters.length - 3}</span>}

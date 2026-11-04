@@ -8,3 +8,4 @@ out/
 coverage/
 *.tsbuildinfo
 .vercel
+_incoming-photos/

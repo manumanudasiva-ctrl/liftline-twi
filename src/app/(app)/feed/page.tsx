@@ -9,6 +9,11 @@ export default async function FeedPage() {
   const supabase = await createClient();
   const { data: posts, error } = await supabase.rpc("get_feed", { p_before: new Date().toISOString(), p_limit: 20 });
   const feedPosts = (posts ?? []) as FeedPost[];
+  const authorIds = [...new Set(feedPosts.map((post) => post.author_id))];
+  const { data: profiles } = authorIds.length
+    ? await supabase.from("profiles").select("id, avatar_url").in("id", authorIds)
+    : { data: [] };
+  const avatars = Object.fromEntries((profiles ?? []).map((profile) => [profile.id, profile.avatar_url]));
   const checkinUrls = await signCheckinUrls(feedPosts.map((post) => post.checkin_photo_path ?? ""));
   const { commentTags, tagCommenters } = await getFeedCommentData(supabase, feedPosts.map((post) => post.post_id));
 
@@ -27,7 +32,7 @@ export default async function FeedPage() {
       {error ? (
         <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">Could not load your feed. Try again.</p>
       ) : (
-        <FeedList initialPosts={feedPosts} initialCheckinUrls={checkinUrls} initialCommentTags={commentTags} initialTagCommenters={tagCommenters} />
+        <FeedList initialPosts={feedPosts} initialCheckinUrls={checkinUrls} initialAvatars={avatars} initialCommentTags={commentTags} initialTagCommenters={tagCommenters} />
       )}
     </section>
   );
