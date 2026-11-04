@@ -66,10 +66,10 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
           <CompareAvatar name={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} label={rows.find((row) => !row.is_me)?.display_name ?? "Friend"} />
         </div>
       )}
-      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-border bg-surface p-1.5" role="tablist" aria-label="Comparison metric">
+      <div className="flex gap-1 overflow-x-auto whitespace-nowrap rounded-2xl border border-border bg-surface p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Comparison metric">
         {metrics.map((item) => (
           <Button
-            className={`px-2 text-xs sm:text-sm ${metric === item.value ? "" : "border-0 bg-transparent"}`}
+            className={`shrink-0 px-3 text-xs sm:flex-1 sm:text-sm ${metric === item.value ? "" : "border-0 bg-transparent"}`}
             key={item.value}
             type="button"
             variant={metric === item.value ? "primary" : "ghost"}
@@ -114,7 +114,7 @@ export default function CompareView({ rows, initialMetric }: { rows: ComparisonR
                           <span className={isHidden ? "rounded-lg border border-border bg-bg px-2.5 py-1 text-xs font-semibold text-muted" : "text-base font-semibold text-primary"}>{displayValue(row, metric)}</span>
                         </div>
                         <div className="mt-4 h-2 rounded-full bg-surface-2" aria-hidden="true">
-                          <div className={`compare-bar h-2 rounded-full ${isHidden ? "bg-surface-2" : "bg-lifting"}`} style={{ "--bar-width": `${isHidden ? 0 : width}%` } as CSSProperties} data-testid="compare-bar" />
+                          <div className={`compare-bar h-2 rounded-full ${isHidden || !row.is_me ? "bg-surface-2" : "bg-accent"}`} style={{ "--bar-width": `${isHidden ? 0 : width}%` } as CSSProperties} data-testid="compare-bar" />
                         </div>
                       </div>
                     );

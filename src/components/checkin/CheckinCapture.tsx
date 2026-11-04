@@ -144,7 +144,7 @@ export default function CheckinCapture({ userId, defaultVisibility }: { userId: 
       <div>
         <label className="block text-sm font-medium text-primary" htmlFor="checkin-photo">Photo</label>
         <Input
-          className={`${inputClass} file:mr-4 file:rounded-lg file:border-0 file:bg-accent file:px-4 file:py-2 file:font-semibold file:text-bg`}
+          className={`${inputClass} file:mr-4 file:rounded-lg file:border file:border-border file:bg-surface-2 file:px-4 file:py-2 file:font-semibold file:text-primary`}
           id="checkin-photo"
           type="file"
           accept="image/*"

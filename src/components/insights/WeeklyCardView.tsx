@@ -33,7 +33,7 @@ export default function WeeklyCardView({ card }: { card: WeeklyCardViewModel }) 
         <div className="coach-bubble relative min-w-0 flex-1 rounded-2xl rounded-tl-md border border-border bg-bg p-4">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-muted">Coach</p>
           <div className={`relative space-y-4 ${visible ? "" : "blur-sm"}`} aria-hidden={!visible}>
-            {card.bullets.map((bullet, index) => <div className="coach-bullet flex gap-4 rounded-xl border border-border bg-surface p-4" style={{ "--bullet-delay": `${index * 100}ms` } as CSSProperties} key={`${bullet.kind}-${index}`}><span aria-hidden="true">{icons[bullet.kind]}</span><p className="min-w-0 text-sm leading-6 text-primary">{bullet.text}</p></div>)}
+            {card.bullets.map((bullet, index) => <div className="coach-bullet flex gap-3" style={{ "--bullet-delay": `${index * 100}ms` } as CSSProperties} key={`${bullet.kind}-${index}`}><span aria-hidden="true">{icons[bullet.kind]}</span><p className="min-w-0 text-sm leading-6 text-primary">{bullet.text}</p></div>)}
           </div>
         </div>
       </div>

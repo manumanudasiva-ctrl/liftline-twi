@@ -62,6 +62,17 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   const checkinDates = new Set((checkinRows ?? []).map((row) => row.checkin_date));
   const progressSeries = (headlineSeries ?? []) as Database["public"]["Functions"]["get_progress_series"]["Returns"];
   const liftPoints = progressSeries.filter((point) => point.series === "lift");
+  const prDays = new Set<string>();
+  const bestByExercise = new Map<number, number>();
+  for (const point of liftPoints) {
+    if (point.exercise_id === null) continue;
+    const value = Number(point.value);
+    const previousBest = bestByExercise.get(point.exercise_id);
+    if (previousBest === undefined || value > previousBest) {
+      prDays.add(point.day);
+      bestByExercise.set(point.exercise_id, value);
+    }
+  }
   const bestLiftPoint = liftPoints.reduce<(typeof liftPoints)[number] | null>((best, point) => !best || Number(point.value) > Number(best.value) ? point : best, null);
   const bestLift = bestLiftPoint ? Number(bestLiftPoint.value) : null;
   const bestLiftName = bestLiftPoint?.exercise_name ?? "Best lift";
@@ -125,7 +136,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
 
       {summary.can_view_progress && (
         <div className="mt-6 grid grid-cols-3 gap-2">
-          <div className="min-w-0 rounded-2xl border border-border bg-surface p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Best PR</p><p className="mt-2 truncate text-lg font-semibold text-accent">{bestLift !== null && summary.kg_hidden ? <CountUpNumber value={latestLift ?? bestLift} decimals={1} suffix="%" /> : bestLift !== null ? <CountUpNumber value={bestLift} decimals={1} suffix=" kg" /> : "—"}</p>{strengthProgressPct !== null && <span data-testid="since-start-badge" className="mt-2 inline-flex max-w-full rounded-full bg-accent px-2 py-1 text-[10px] font-bold text-bg"><CountUpNumber value={Math.abs(strengthProgressPct)} decimals={1} prefix={strengthProgressPct >= 0 ? "↑" : "↓"} suffix="% since start" /></span>}<p className="mt-1 truncate text-[11px] text-muted">{bestLiftName}</p></div>
+          <div className="min-w-0 rounded-2xl border border-border bg-surface p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Best PR</p><p className="mt-2 truncate text-lg font-semibold text-accent">{bestLift !== null && summary.kg_hidden ? <CountUpNumber value={latestLift ?? bestLift} decimals={1} suffix="%" /> : bestLift !== null ? <CountUpNumber value={bestLift} decimals={1} suffix=" kg" /> : "—"}</p>{strengthProgressPct !== null && <span data-testid="since-start-badge" className="mt-2 inline-flex max-w-full rounded-full bg-surface-2 px-2 py-1 text-[10px] font-bold text-primary"><CountUpNumber value={Math.abs(strengthProgressPct)} decimals={1} prefix={strengthProgressPct >= 0 ? "↑" : "↓"} suffix="% since start" /></span>}<p className="mt-1 truncate text-[11px] text-muted">{bestLiftName}</p></div>
           <div className="min-w-0 rounded-2xl border border-border bg-surface p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Check-ins</p><p className="mt-2 text-lg font-semibold text-primary"><CountUpNumber value={checkinDates.size} /> <span className="text-sm text-muted">/56</span></p><p className="mt-1 text-[11px] text-muted">days showing up</p></div>
           <div className="min-w-0 rounded-2xl border border-border bg-surface p-4"><p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted">Streak <Flame className="streak-flame text-warning" data-testid="streak-flame" size={13} aria-hidden="true" /></p><p className="mt-2 text-lg font-semibold text-primary"><CountUpNumber value={streak} /> <span className="text-sm text-muted">d</span></p><p className="mt-1 text-[11px] text-muted">current run</p></div>
         </div>
@@ -145,7 +156,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
               date.setUTCDate(date.getUTCDate() + index);
               const dateValue = date.toISOString().slice(0, 10);
               const hasCheckin = checkinDates.has(dateValue);
-              return <span className={`aspect-square w-full rounded-sm border ${hasCheckin ? "border-accent bg-accent" : "border-dashed border-border bg-surface"}`} key={dateValue} title={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} aria-label={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} />;
+              const isHighlightDay = dateValue === today || prDays.has(dateValue);
+              return <span className={`aspect-square w-full rounded-sm border ${hasCheckin ? isHighlightDay ? "border-accent bg-accent" : "border-accent/30 bg-accent/30" : "border-dashed border-border bg-surface"}`} key={dateValue} title={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} aria-label={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} />;
             })}
           </div>
         </section>
