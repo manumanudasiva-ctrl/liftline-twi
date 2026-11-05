@@ -6,7 +6,7 @@ import { createTrainingLog, upsertBodyLog, type LogActionState } from "@/app/(ap
 import PRCelebration from "@/components/log/PRCelebration";
 import Button from "@/components/ui/Button";
 import Input, { inputStyles } from "@/components/ui/Input";
-import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
+import { categoryTabStyles, segmentedControlStyles } from "@/components/ui/SegmentedControl";
 import { getCategoryDetails, logCategories, type LogCategory } from "@/lib/log-categories";
 
 type Exercise = { id: number; name: string };
@@ -88,7 +88,11 @@ export default function LogForms({ activeCategory, showBodyweight, exercises, de
       {celebration && <div className="pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto max-w-[448px]"><PRCelebration celebrationId={celebration.id} exerciseName={celebration.exerciseName} e1rm={celebration.e1rm} /></div>}
 
       <div className={segmentedControlStyles} role="tablist" aria-label="Training category">
-        {logCategories.map((category) => <Link className={segmentedItemStyles(!showBodyweight && activeCategory === category, "min-w-0 flex-1 px-2 text-xs")} href={`/log?category=${category}`} role="tab" aria-selected={!showBodyweight && activeCategory === category} key={category}>{getCategoryDetails(category).label}</Link>)}
+        {logCategories.map((category) => {
+          const details = getCategoryDetails(category);
+          const selected = !showBodyweight && activeCategory === category;
+          return <Link className={categoryTabStyles(selected, details.activeTabClassName)} href={`/log?category=${category}`} role="tab" aria-selected={selected} key={category}>{details.tabLabel}</Link>;
+        })}
       </div>
       <div className="mt-2 flex justify-end"><Link className={`inline-flex min-h-11 items-center px-2 text-sm font-medium ${showBodyweight ? "text-primary" : "text-muted hover:text-primary"}`} href="/log?tab=bodyweight">Bodyweight</Link></div>
 

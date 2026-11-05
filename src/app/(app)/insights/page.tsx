@@ -3,7 +3,7 @@ import WeeklyCardView from "@/components/insights/WeeklyCardView";
 import { createClient } from "@/lib/supabase/server";
 import type { WeeklyBullet, WeeklyCardViewModel } from "@/lib/ai/types";
 import Link from "next/link";
-import { segmentedControlStyles, segmentedItemStyles } from "@/components/ui/SegmentedControl";
+import { categoryTabStyles, segmentedControlStyles } from "@/components/ui/SegmentedControl";
 import { getCategoryDetails, isLogCategory, logCategories } from "@/lib/log-categories";
 
 function readBullets(value: unknown): WeeklyBullet[] {
@@ -35,7 +35,11 @@ export default async function InsightsPage({ searchParams }: InsightsPageProps) 
       <h1 className="mt-2 text-2xl font-semibold tracking-tight text-primary">Your weekly progress card</h1>
       <p className="mt-4 text-sm leading-6 text-secondary">A five-bullet summary of your recent training logs. It is advisory and not medical advice.</p>
       <div className={`${segmentedControlStyles} mt-6`} role="tablist" aria-label="Insights category">
-        {logCategories.map((category) => <Link className={segmentedItemStyles(activeCategory === category, "min-w-0 flex-1 px-2 text-xs")} href={`/insights?category=${category}`} role="tab" aria-selected={activeCategory === category} key={category}>{getCategoryDetails(category).label}</Link>)}
+        {logCategories.map((category) => {
+          const details = getCategoryDetails(category);
+          const selected = activeCategory === category;
+          return <Link className={categoryTabStyles(selected, details.activeTabClassName)} href={`/insights?category=${category}`} role="tab" aria-selected={selected} key={category}>{details.tabLabel}</Link>;
+        })}
       </div>
       {viewModel ? <WeeklyCardView card={viewModel} /> : <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface p-6"><p className="font-semibold text-primary">Your first card starts with a few logs.</p><p className="mt-2 text-sm leading-6 text-secondary">Record at least three lift or bodyweight entries, then generate a five-bullet summary.</p><Link className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-accent px-4 text-sm font-bold text-bg" href="/log">Log a session</Link></div>}
       <div className="mt-6"><GenerateCardForm category={activeCategory} /></div>
