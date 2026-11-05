@@ -9,6 +9,7 @@ import { logAiRun } from "@/lib/ai/log";
 import { buildPrompt, buildWeeklyStats, fallbackBullets, parseBullets } from "@/lib/ai/weekly-card";
 import type { WeeklyCardViewModel, WeeklyStats } from "@/lib/ai/types";
 import type { Json } from "@/lib/types/db";
+import type { LogCategory } from "@/lib/log-categories";
 
 const RATE_LIMIT_MESSAGE = "You've generated 5 cards today. Try again tomorrow.";
 const INSUFFICIENT_DATA_MESSAGE = "Log at least 3 sessions in the last 2 weeks";
@@ -41,7 +42,7 @@ function promptText(stats: WeeklyStats) {
   return `${prompt.system}\n---\n${prompt.user}`;
 }
 
-export async function generateWeeklyCard(): Promise<WeeklyCardViewModel> {
+export async function generateWeeklyCard(category: LogCategory = "weightlifting"): Promise<WeeklyCardViewModel> {
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getUser();
   const user = authData.user;
@@ -63,7 +64,7 @@ export async function generateWeeklyCard(): Promise<WeeklyCardViewModel> {
   }
 
   let stats: WeeklyStats;
-  try { stats = await buildWeeklyStats(supabase, user.id); } catch { throw new WeeklyCardError(500, "Could not read your progress data. Try again."); }
+  try { stats = await buildWeeklyStats(supabase, user.id, category); } catch { throw new WeeklyCardError(500, "Could not read your progress data. Try again."); }
 
   const prompt = buildPrompt(stats);
   if (stats.totalSessions < 3) {
@@ -126,6 +127,7 @@ export async function generateWeeklyCard(): Promise<WeeklyCardViewModel> {
     ai_run_id: aiRunId,
     is_fallback: status === "fallback",
     created_at: createdAt,
+    category,
   });
   if (cardError) throw new WeeklyCardError(500, "Could not save your weekly card. Try again.");
 
@@ -140,5 +142,6 @@ export async function generateWeeklyCard(): Promise<WeeklyCardViewModel> {
     createdAt,
     provider,
     model,
+    category,
   };
 }

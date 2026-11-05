@@ -12,6 +12,7 @@ type FollowStatus = "pending" | "accepted";
 type CommentTag = "form_tip" | "encouragement" | "nutrition_idea";
 type PostKind = "lift" | "pr" | "bodyweight" | "checkin";
 type GoalType = "strength" | "hypertrophy" | "fat_loss" | "recomp" | "general";
+export type LogCategory = "weightlifting" | "calisthenics" | "cardio" | "mobility";
 
 export type Database = {
   public: {
@@ -85,32 +86,44 @@ export type Database = {
         {
           id: string;
           user_id: string;
-          exercise_id: number;
+          category: LogCategory;
+          exercise_id: number | null;
+          activity_name: string | null;
           performed_on: string;
-          sets: number;
-          reps: number;
-          weight_kg: number;
-          e1rm_kg: number;
+          sets: number | null;
+          reps: number | null;
+          weight_kg: number | null;
+          e1rm_kg: number | null;
+          duration_minutes: number | null;
+          distance_km: number | null;
           note: string | null;
           created_at: string;
         },
         {
           id?: string;
           user_id?: string;
-          exercise_id: number;
-          performed_on: string;
-          sets: number;
-          reps: number;
-          weight_kg: number;
+          category?: LogCategory;
+          exercise_id?: number | null;
+          activity_name?: string | null;
+          performed_on?: string;
+          sets?: number | null;
+          reps?: number | null;
+          weight_kg?: number | null;
+          duration_minutes?: number | null;
+          distance_km?: number | null;
           note?: string | null;
           created_at?: string;
         },
         {
-          exercise_id?: number;
+          category?: LogCategory;
+          exercise_id?: number | null;
+          activity_name?: string | null;
           performed_on?: string;
-          sets?: number;
-          reps?: number;
-          weight_kg?: number;
+          sets?: number | null;
+          reps?: number | null;
+          weight_kg?: number | null;
+          duration_minutes?: number | null;
+          distance_km?: number | null;
           note?: string | null;
         }
       >;
@@ -267,6 +280,7 @@ export type Database = {
           is_fallback: boolean;
           acknowledged_at: string | null;
           created_at: string;
+          category: LogCategory;
         },
         {
           id?: string;
@@ -278,8 +292,9 @@ export type Database = {
           is_fallback?: boolean;
           acknowledged_at?: string | null;
           created_at?: string;
+          category?: LogCategory;
         },
-        { acknowledged_at?: string | null }
+        { acknowledged_at?: string | null; category?: LogCategory }
       >;
     };
     Views: Record<string, never>;
@@ -301,11 +316,14 @@ export type Database = {
           display_name: string;
           is_me: boolean;
           kg_hidden: boolean;
+          category: LogCategory | null;
           exercise_name: string | null;
           sets: number | null;
           reps: number | null;
           weight_kg: number | null;
           e1rm_kg: number | null;
+          duration_minutes: number | null;
+          distance_km: number | null;
           progress_pct: number | null;
           bodyweight_kg: number | null;
           bodyweight_change_pct: number | null;
