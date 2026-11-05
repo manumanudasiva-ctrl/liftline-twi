@@ -7,8 +7,12 @@ import {
   assertOnlyVerifiedOwners,
   assertVerifiedStoragePath,
   createGuardedDeleteFilter,
+  demoMediaByUsername,
   deriveSeedStartDate,
   resolveVerifiedDemoUsers,
+  selectDemoCheckinAsset,
+  selectStaleStorageObjects,
+  type DemoUsername,
 } from "./seed-guards.mts";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -19,11 +23,10 @@ const demoProjectRef = "bbbmzhnlilyniyrgtwht";
 
 if (!url) throw new Error("NEXT_PUBLIC_SUPABASE_URL is required.");
 const targetUrl = new URL(url);
-const isLocalTarget = ["localhost", "127.0.0.1", "::1"].includes(targetUrl.hostname);
 const projectRef = targetUrl.hostname.endsWith(".supabase.co") ? targetUrl.hostname.split(".")[0] : "local";
 console.log(`Supabase target host=${targetUrl.host} ref=${projectRef}`);
-if (!isLocalTarget && projectRef !== demoProjectRef) {
-  throw new Error(`Refusing to seed project ${projectRef}; only ${demoProjectRef} or a local project is allowed.`);
+if (projectRef !== demoProjectRef) {
+  throw new Error(`Refusing to seed project ${projectRef}; only ${demoProjectRef} is allowed.`);
 }
 if (!process.argv.includes("--yes")) {
   console.log("Dry run only: would verify six exact demo identities, remove only their stale seeded rows, reset their passwords, and upsert deterministic demo data.");
@@ -36,7 +39,7 @@ if (!serviceRoleKey || !seedPassword) {
 const admin = createClient<Database>(url, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
 
 type DemoUser = {
-  username: string;
+  username: DemoUsername;
   displayName: string;
   bio: string;
   goalType: Database["public"]["Enums"]["goal_type"];
@@ -47,13 +50,18 @@ type DemoUser = {
   avatarUrl?: string;
 };
 
+function demoAvatarUrl(username: DemoUsername) {
+  const asset = demoMediaByUsername[username].avatarAsset;
+  return asset ? `/demo/avatars/${asset}` : undefined;
+}
+
 const cast: DemoUser[] = [
-  { username: "maya", displayName: "Maya Torres", bio: "Building strength while keeping the process honest.", goalType: "fat_loss", goalText: "Bench 80 kg by Dec while cutting to 62 kg", targetBodyweightKg: 62, visibility: "followers", avatarUrl: "/demo/avatars/avatar-1.jpg" },
-  { username: "leo", displayName: "Leo Martín", bio: "Hypertrophy, patience, repeat.", goalType: "hypertrophy", goalText: "Build a stronger base this season", targetBodyweightKg: 82, visibility: "followers", hideKg: true, avatarUrl: "/demo/avatars/avatar-2.jpg" },
-  { username: "sofia", displayName: "Sofia Ruiz", bio: "Strong sessions and better meals.", goalType: "strength", goalText: "Move well and add steady weight", targetBodyweightKg: null, visibility: "followers", avatarUrl: "/demo/avatars/avatar-3.jpg" },
-  { username: "dan", displayName: "Dan Kelly", bio: "Working through the plateau.", goalType: "strength", goalText: "Break the bench stall", targetBodyweightKg: null, visibility: "followers", avatarUrl: "/demo/avatars/avatar-4.jpg" },
-  { username: "nora", displayName: "Nora Silva", bio: "Learning the basics and showing up.", goalType: "general", goalText: "Make training a weekly habit", targetBodyweightKg: null, visibility: "followers", avatarUrl: "/demo/avatars/avatar-5.jpg" },
-  { username: "ghost", displayName: "Ghost Account", bio: "Private training journal.", goalType: "general", goalText: "Train quietly", targetBodyweightKg: null, visibility: "private" },
+  { username: "maya", displayName: "Maya Torres", bio: "Building strength while keeping the process honest.", goalType: "fat_loss", goalText: "Bench 80 kg by Dec while cutting to 62 kg", targetBodyweightKg: 62, visibility: "followers", avatarUrl: demoAvatarUrl("maya") },
+  { username: "leo", displayName: "Leo Martín", bio: "Hypertrophy, patience, repeat.", goalType: "hypertrophy", goalText: "Build a stronger base this season", targetBodyweightKg: 82, visibility: "followers", hideKg: true, avatarUrl: demoAvatarUrl("leo") },
+  { username: "sofia", displayName: "Sofia Ruiz", bio: "Strong sessions and better meals.", goalType: "strength", goalText: "Move well and add steady weight", targetBodyweightKg: null, visibility: "followers", avatarUrl: demoAvatarUrl("sofia") },
+  { username: "dan", displayName: "Dan Kelly", bio: "Working through the plateau.", goalType: "strength", goalText: "Break the bench stall", targetBodyweightKg: null, visibility: "followers", avatarUrl: demoAvatarUrl("dan") },
+  { username: "nora", displayName: "Nora Silva", bio: "Learning the basics and showing up.", goalType: "general", goalText: "Make training a weekly habit", targetBodyweightKg: null, visibility: "followers", avatarUrl: demoAvatarUrl("nora") },
+  { username: "ghost", displayName: "Ghost Account", bio: "Private training journal.", goalType: "general", goalText: "Train quietly", targetBodyweightKg: null, visibility: "private", avatarUrl: demoAvatarUrl("ghost") },
 ];
 
 const bases: Record<string, Record<number, number>> = {
@@ -64,13 +72,6 @@ const bases: Record<string, Record<number, number>> = {
 const exerciseCycle = [1, 2, 3, 4, 5];
 const captions = ["Paused reps felt smooth.", "Small wins compound.", "Kept the tempo honest.", "Back in the rhythm.", "A solid session in the bank."];
 const assetOffsets = [13, 11, 9, 7, 5, 3, 1, 0];
-const realisticCheckins: Record<string, { offset: number; asset: number }> = {
-  maya: { offset: 2, asset: 1 },
-  leo: { offset: 0, asset: 2 },
-  sofia: { offset: 1, asset: 3 },
-  dan: { offset: 3, asset: 4 },
-};
-
 function shiftDate(date: string, days: number) {
   const shifted = new Date(`${date}T12:00:00Z`);
   shifted.setUTCDate(shifted.getUTCDate() + days);
@@ -291,6 +292,7 @@ for (const plan of cleanupPlans) {
   );
 }
 
+const referencedCheckinPaths: string[] = [];
 for (const person of cast) {
   const userId = ids.get(person.username)!;
   const updated = await admin.auth.admin.updateUserById(userId, { password: seedPassword, user_metadata: { display_name: person.displayName, demo_seed: "liftline-v1", demo_seed_date: seedStartDate } });
@@ -350,22 +352,37 @@ for (const person of cast) {
     const suffix = stableId(`storage:checkin:${person.username}:${index}:${date}`).slice(0, 8);
     const path = `${userId}/${date}-${suffix}.jpg`;
     assertVerifiedStoragePath(path, userId, verifiedIds);
-    const existingCheckin = await checked(
-      admin.from("checkins").select("photo_path").eq("user_id", userId).eq("checkin_date", date).maybeSingle(),
-      `Could not inspect ${person.username} check-in`,
-    ) as { photo_path: string } | null;
-    const realistic = realisticCheckins[person.username];
-    const assetUrl = realistic?.offset === offset
-      ? new URL(`./seed-assets/checkins/checkin-${realistic.asset}.jpg`, import.meta.url)
-      : new URL(`./seed-assets/checkin-${(index % 8) + 1}.jpg`, import.meta.url);
+    referencedCheckinPaths.push(path);
+    const assetUrl = new URL(`./seed-assets/checkins/${selectDemoCheckinAsset(person.username, index)}`, import.meta.url);
     const body = await readFile(assetUrl);
     await checked(admin.storage.from("checkins").upload(path, body, { contentType: "image/jpeg", cacheControl: "3600", upsert: true }), `Could not upload ${person.username} check-in`);
     const checkin = await checked(admin.from("checkins").upsert({ user_id: userId, checkin_date: date, photo_path: path, created_at: timestamp(date, 19) }, { onConflict: "user_id,checkin_date" }).select("id").single(), `Could not upsert ${person.username} check-in`) as { id: string };
-    if (existingCheckin && existingCheckin.photo_path !== path) {
-      assertVerifiedStoragePath(existingCheckin.photo_path, userId, verifiedIds);
-      await checked(admin.storage.from("checkins").remove([existingCheckin.photo_path]), `Could not remove old ${person.username} check-in object`);
-    }
     await checked(admin.from("posts").upsert({ id: stableId(`post:checkin:${person.username}:${date}`), user_id: userId, kind: "checkin", checkin_id: checkin.id, caption: index % 2 === 0 ? "Showing up counts." : "One session at a time.", visibility: person.visibility, created_at: timestamp(date, 19) }, { onConflict: "id" }), `Could not upsert ${person.username} check-in post`);
+  }
+}
+
+const storedCheckinPaths: string[] = [];
+for (const userId of verifiedIds) {
+  for (let offset = 0; ; offset += 1000) {
+    const objects = await checked(
+      admin.storage.from("checkins").list(userId, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } }),
+      `Could not list check-in objects for verified demo user ${userId}`,
+    );
+    storedCheckinPaths.push(...objects.filter((object) => object.id).map((object) => `${userId}/${object.name}`));
+    if (objects.length < 1000) break;
+  }
+}
+const staleCheckinPaths = selectStaleStorageObjects(storedCheckinPaths, referencedCheckinPaths, verifiedIds);
+for (const path of staleCheckinPaths) {
+  const userId = verifiedIds.find((verifiedId) => path.startsWith(`${verifiedId}/`))!;
+  assertVerifiedStoragePath(path, userId, verifiedIds);
+}
+if (staleCheckinPaths.length > 0) {
+  for (let offset = 0; offset < staleCheckinPaths.length; offset += 1000) {
+    await checked(
+      admin.storage.from("checkins").remove(staleCheckinPaths.slice(offset, offset + 1000)),
+      "Could not remove stale demo check-in objects",
+    );
   }
 }
 

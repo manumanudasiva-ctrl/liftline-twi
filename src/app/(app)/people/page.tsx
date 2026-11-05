@@ -3,6 +3,7 @@ import ProfileRow, { type Person } from "@/components/people/ProfileRow";
 import { ApproveRequestForm, DeclineForm } from "@/components/people/PeopleActions";
 import { createClient } from "@/lib/supabase/server";
 import Button from "@/components/ui/Button";
+import Avatar from "@/components/Avatar";
 
 type Relation = { follower_id: string; followee_id: string; status: "pending" | "accepted" };
 
@@ -79,6 +80,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           if (!person) return null;
           return (
             <li className="flex items-center gap-4 border-b border-border py-4 last:border-b-0" key={person.id}>
+              <Avatar name={person.display_name} src={person.avatar_url} />
               <div className="min-w-0 flex-1"><Link className="font-medium text-primary hover:text-primary" href={`/u/${person.username}`}>{person.display_name}</Link><p className="text-xs text-muted">@{person.username}</p></div>
               <div className="flex gap-2"><ApproveRequestForm followerId={person.id} /><DeclineForm followerId={person.id} /></div>
             </li>
@@ -100,6 +102,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
           if (!person) return null;
           return (
             <li className="flex items-center gap-4 border-b border-border py-4 last:border-b-0" key={person.id}>
+              <Avatar name={person.display_name} src={person.avatar_url} />
               <div className="min-w-0 flex-1"><Link className="font-medium text-primary hover:text-primary" href={`/u/${person.username}`}>{person.display_name}</Link><p className="text-xs text-muted">@{person.username}</p></div>
               <DeclineForm followerId={person.id} label="Remove" />
             </li>
