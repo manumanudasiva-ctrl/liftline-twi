@@ -14,6 +14,24 @@ export type GuardedDeleteFilter = {
   notInFilter: string;
 };
 
+export type DemoUsername = "maya" | "sofia" | "nora" | "leo" | "dan" | "ghost";
+export type DemoGender = "woman" | "man";
+
+type DemoMedia = {
+  gender: DemoGender;
+  avatarAsset: string | null;
+  checkinAssets: readonly [string, string];
+};
+
+export const demoMediaByUsername: Readonly<Record<DemoUsername, DemoMedia>> = {
+  maya: { gender: "woman", avatarAsset: "avatar-5.jpg", checkinAssets: ["checkin-2.jpg", "checkin-4.jpg"] },
+  sofia: { gender: "woman", avatarAsset: "avatar-4.jpg", checkinAssets: ["checkin-2.jpg", "checkin-4.jpg"] },
+  nora: { gender: "woman", avatarAsset: null, checkinAssets: ["checkin-2.jpg", "checkin-4.jpg"] },
+  leo: { gender: "man", avatarAsset: "avatar-2.jpg", checkinAssets: ["checkin-1.jpg", "checkin-3.jpg"] },
+  dan: { gender: "man", avatarAsset: "avatar-1.jpg", checkinAssets: ["checkin-1.jpg", "checkin-3.jpg"] },
+  ghost: { gender: "man", avatarAsset: null, checkinAssets: ["checkin-1.jpg", "checkin-3.jpg"] },
+};
+
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 function unique(values: string[]) {
@@ -101,6 +119,33 @@ export function assertVerifiedStoragePath(path: string, userId: string, verified
   if (!verifiedUserIds.includes(userId) || !path.startsWith(`${userId}/`)) {
     throw new Error(`Refusing to remove storage object outside a verified demo-user path: ${path}`);
   }
+}
+
+export function selectDemoCheckinAsset(username: DemoUsername, checkinIndex: number) {
+  if (!Number.isInteger(checkinIndex) || checkinIndex < 0) {
+    throw new Error(`Check-in index must be a non-negative integer: ${checkinIndex}`);
+  }
+  return demoMediaByUsername[username].checkinAssets[checkinIndex % 2];
+}
+
+export function selectStaleStorageObjects(
+  objectPaths: string[],
+  referencedPaths: string[],
+  verifiedUserIds: string[],
+) {
+  const verified = unique(verifiedUserIds);
+  const referenced = new Set(unique(referencedPaths));
+  if (verified.length === 0) throw new Error("Refusing storage cleanup: verified demo-user IDs are empty.");
+  if (referenced.size === 0) throw new Error("Refusing storage cleanup: referenced check-in paths are empty.");
+  for (const path of referenced) {
+    if (!verified.some((userId) => path.startsWith(`${userId}/`))) {
+      throw new Error(`Refusing storage cleanup: referenced path is outside verified demo-user folders: ${path}`);
+    }
+  }
+
+  return unique(objectPaths).filter((path) => (
+    verified.some((userId) => path.startsWith(`${userId}/`)) && !referenced.has(path)
+  ));
 }
 
 export function assertOnlyVerifiedOwners(ownerIds: string[], verifiedUserIds: string[], label: string) {
