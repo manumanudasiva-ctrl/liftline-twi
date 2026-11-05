@@ -4,11 +4,38 @@ export const logCategories = ["weightlifting", "calisthenics", "cardio", "mobili
 
 export type LogCategory = (typeof logCategories)[number];
 
-const categoryDetails: Record<LogCategory, { label: string; dotClassName: string; accentClassName: string }> = {
-  weightlifting: { label: "Weightlifting", dotClassName: "bg-lifting", accentClassName: "bg-lifting" },
-  calisthenics: { label: "Calisthenics", dotClassName: "bg-calisthenics", accentClassName: "bg-calisthenics" },
-  cardio: { label: "Cardio", dotClassName: "bg-cardio", accentClassName: "bg-cardio" },
-  mobility: { label: "Mobility", dotClassName: "bg-mobility", accentClassName: "bg-mobility" },
+const categoryDetails: Record<
+  LogCategory,
+  { label: string; tabLabel: string; dotClassName: string; accentClassName: string; activeTabClassName: string }
+> = {
+  weightlifting: {
+    label: "Weightlifting",
+    tabLabel: "Lifting",
+    dotClassName: "bg-lifting",
+    accentClassName: "bg-lifting",
+    activeTabClassName: "border-lifting bg-lifting text-bg",
+  },
+  calisthenics: {
+    label: "Calisthenics",
+    tabLabel: "Bodyweight",
+    dotClassName: "bg-calisthenics",
+    accentClassName: "bg-calisthenics",
+    activeTabClassName: "border-calisthenics bg-calisthenics text-bg",
+  },
+  cardio: {
+    label: "Cardio",
+    tabLabel: "Cardio",
+    dotClassName: "bg-cardio",
+    accentClassName: "bg-cardio",
+    activeTabClassName: "border-cardio bg-cardio text-bg",
+  },
+  mobility: {
+    label: "Mobility",
+    tabLabel: "Mobility",
+    dotClassName: "bg-mobility",
+    accentClassName: "bg-mobility",
+    activeTabClassName: "border-mobility bg-mobility text-bg",
+  },
 };
 
 export function isLogCategory(value: unknown): value is LogCategory {

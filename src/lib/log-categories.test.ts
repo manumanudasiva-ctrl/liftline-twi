@@ -13,8 +13,22 @@ test("validates the required fields for every category", () => {
 });
 
 test("maps category labels and tokens", () => {
-  assert.deepEqual(getCategoryDetails("weightlifting"), { label: "Weightlifting", dotClassName: "bg-lifting", accentClassName: "bg-lifting" });
+  assert.deepEqual(getCategoryDetails("weightlifting"), {
+    label: "Weightlifting",
+    tabLabel: "Lifting",
+    dotClassName: "bg-lifting",
+    accentClassName: "bg-lifting",
+    activeTabClassName: "border-lifting bg-lifting text-bg",
+  });
+  assert.equal(getCategoryDetails("calisthenics").label, "Calisthenics");
+  assert.equal(getCategoryDetails("calisthenics").tabLabel, "Bodyweight");
+  assert.equal(getCategoryDetails("calisthenics").activeTabClassName, "border-calisthenics bg-calisthenics text-bg");
+  assert.equal(getCategoryDetails("cardio").label, "Cardio");
+  assert.equal(getCategoryDetails("cardio").tabLabel, "Cardio");
   assert.equal(getCategoryDetails("cardio").dotClassName, "bg-cardio");
+  assert.equal(getCategoryDetails("mobility").label, "Mobility");
+  assert.equal(getCategoryDetails("mobility").tabLabel, "Mobility");
+  assert.equal(getCategoryDetails("mobility").activeTabClassName, "border-mobility bg-mobility text-bg");
 });
 
 test("limits PR eligibility to weightlifting", () => {
