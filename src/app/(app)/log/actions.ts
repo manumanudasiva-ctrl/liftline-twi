@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { todayMadrid } from "@/lib/dates";
+import { isPrEligible, trainingLogSchema } from "@/lib/log-categories";
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/lib/types/db";
 
 export type LogActionState = {
   ok: boolean;
@@ -13,20 +15,9 @@ export type LogActionState = {
   submitId?: string;
 };
 
-const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.");
 const visibilitySchema = z.enum(["private", "followers"]);
 const optionalText = (value: FormDataEntryValue | null) => (typeof value === "string" ? value.trim() || null : null);
-
-const liftSchema = z.object({
-  exercise_id: z.coerce.number().int().min(1, "Choose an exercise."),
-  performed_on: dateSchema,
-  sets: z.coerce.number().int().min(1, "Sets must be at least 1.").max(20, "Sets must be 20 or fewer."),
-  reps: z.coerce.number().int().min(1, "Reps must be at least 1.").max(50, "Reps must be 50 or fewer."),
-  weight_kg: z.coerce.number().min(0, "Weight cannot be negative.").max(600, "Weight must be 600 kg or less."),
-  note: z.string().trim().max(280, "Note must be 280 characters or fewer.").nullable(),
-  caption: z.string().trim().max(280, "Caption must be 280 characters or fewer.").nullable(),
-  visibility: visibilitySchema,
-});
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.");
 
 const bodySchema = z.object({
   logged_on: dateSchema,
@@ -54,13 +45,17 @@ function revalidateLogs() {
   revalidatePath("/u/[username]", "page");
 }
 
-export async function createLiftLog(_previousState: LogActionState, formData: FormData): Promise<LogActionState> {
-  const parsed = liftSchema.safeParse({
+export async function createTrainingLog(_previousState: LogActionState, formData: FormData): Promise<LogActionState> {
+  const parsed = trainingLogSchema.safeParse({
+    category: formData.get("category"),
     exercise_id: formData.get("exercise_id"),
+    activity_name: formData.get("activity_name"),
     performed_on: formData.get("performed_on") || todayMadrid(),
     sets: formData.get("sets"),
     reps: formData.get("reps"),
     weight_kg: formData.get("weight_kg"),
+    duration_minutes: formData.get("duration_minutes"),
+    distance_km: formData.get("distance_km"),
     note: optionalText(formData.get("note")),
     caption: optionalText(formData.get("caption")),
     visibility: formData.getAll("visibility").includes("followers") ? "followers" : "private",
@@ -76,37 +71,67 @@ export async function createLiftLog(_previousState: LogActionState, formData: Fo
   }
 
   const values = parsed.data;
-  const { data: previous, error: previousError } = await supabase
-    .from("lift_logs")
-    .select("e1rm_kg")
-    .eq("exercise_id", values.exercise_id)
-    .order("e1rm_kg", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const previousResult = values.category === "weightlifting"
+    ? await supabase
+        .from("lift_logs")
+        .select("e1rm_kg")
+        .eq("category", "weightlifting")
+        .eq("exercise_id", values.exercise_id)
+        .order("e1rm_kg", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null, error: null };
 
-  if (previousError) {
+  if (previousResult.error) {
     return { ok: false, error: "Could not check your previous best. Try again." };
   }
 
+  const insert: Database["public"]["Tables"]["lift_logs"]["Insert"] = values.category === "weightlifting"
+    ? {
+        category: values.category,
+        exercise_id: values.exercise_id,
+        performed_on: values.performed_on,
+        sets: values.sets,
+        reps: values.reps,
+        weight_kg: values.weight_kg,
+        note: values.note,
+      }
+    : values.category === "calisthenics"
+      ? {
+          category: values.category,
+          activity_name: values.activity_name,
+          performed_on: values.performed_on,
+          sets: values.sets,
+          reps: values.reps,
+          weight_kg: values.weight_kg ?? null,
+          note: values.note,
+        }
+      : {
+          category: values.category,
+          activity_name: values.activity_name,
+          performed_on: values.performed_on,
+          duration_minutes: values.duration_minutes,
+          distance_km: values.category === "cardio" ? values.distance_km ?? null : null,
+          note: values.note,
+        };
+
   const { data: lift, error: liftError } = await supabase
     .from("lift_logs")
-    .insert({
-      exercise_id: values.exercise_id,
-      performed_on: values.performed_on,
-      sets: values.sets,
-      reps: values.reps,
-      weight_kg: values.weight_kg,
-      note: values.note,
-    })
+    .insert(insert)
     .select("id, e1rm_kg")
     .single();
 
   if (liftError || !lift) {
-    return { ok: false, error: "Could not save your lift. Check the values and try again." };
+    return { ok: false, error: "Could not save your log. Check the values and try again." };
   }
 
-  const e1rm = Number(lift.e1rm_kg);
-  const isPR = previous?.e1rm_kg !== null && previous?.e1rm_kg !== undefined && e1rm > Number(previous.e1rm_kg);
+  const e1rm = lift.e1rm_kg === null ? undefined : Number(lift.e1rm_kg);
+  const previous = previousResult.data;
+  const isPR = isPrEligible(values.category)
+    && e1rm !== undefined
+    && previous?.e1rm_kg !== null
+    && previous?.e1rm_kg !== undefined
+    && e1rm > Number(previous.e1rm_kg);
   const { error: postError } = await supabase.from("posts").insert({
     kind: isPR ? "pr" : "lift",
     lift_log_id: lift.id,

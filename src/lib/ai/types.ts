@@ -18,6 +18,7 @@ export type ExerciseWeeklyStats = {
 };
 
 export type WeeklyStats = {
+  category: LogCategory;
   periodStart: string;
   periodEnd: string;
   totalSessions: number;
@@ -48,4 +49,6 @@ export type WeeklyCardViewModel = {
   createdAt: string;
   provider: string;
   model: string;
+  category: LogCategory;
 };
+import type { LogCategory } from "@/lib/log-categories";

@@ -4,6 +4,8 @@ import { formatMadridDate, formatMadridDateTime } from "@/lib/dates";
 import TagChip, { type CommentTag } from "@/components/feed/TagChip";
 import Card from "@/components/ui/Card";
 import Avatar from "@/components/Avatar";
+import CategoryChip from "@/components/log/CategoryChip";
+import { formatLogDetails, isLogCategory } from "@/lib/log-categories";
 
 
 function relativeTime(value: string) {
@@ -32,12 +34,11 @@ function percent(value: number | null) {
 
 function postBody(post: FeedPost) {
   if (post.kind === "lift" || post.kind === "pr") {
-    const liftLabel = post.exercise_name ?? "Lift";
-    if (post.weight_kg !== null && post.e1rm_kg !== null) {
-      return `${liftLabel} · ${post.sets}×${post.reps} @ ${post.weight_kg} kg · e1RM ${post.e1rm_kg} kg`;
-    }
-
-    return `${liftLabel} · ${post.sets}×${post.reps} · ${percent(post.progress_pct)} e1RM since start`;
+    const category = isLogCategory(post.category) ? post.category : "weightlifting";
+    const label = post.exercise_name ?? "Training";
+    const details = formatLogDetails({ category, sets: post.sets, reps: post.reps, weightKg: post.weight_kg, e1rmKg: post.e1rm_kg, durationMinutes: post.duration_minutes, distanceKm: post.distance_km, weightHidden: post.kg_hidden });
+    const progress = category === "weightlifting" && post.kg_hidden ? ` · ${percent(post.progress_pct)} e1RM since start` : "";
+    return `${label} · ${details}${progress}`;
   }
 
   if (post.kind === "bodyweight") {
@@ -53,6 +54,7 @@ function postBody(post: FeedPost) {
 
 export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = [], tagCommenters = [] }: { post: FeedPost; avatarUrl?: string | null; checkinUrl?: string; commentTags?: CommentTag[]; tagCommenters?: FeedCommenters[string] }) {
   const isLift = post.kind === "lift" || post.kind === "pr";
+  const category = isLift && isLogCategory(post.category) ? post.category : null;
 
   return (
     <Card as="article" className="press-scale">
@@ -70,6 +72,7 @@ export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = []
       </div>
 
       {post.kind === "pr" && <div className="mt-4 inline-flex rounded-full bg-accent px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-bg">New PR</div>}
+      {category && <div className="mt-4"><CategoryChip category={category} /></div>}
       {post.kind === "checkin" && (
         <>
           {checkinUrl && <img className="mt-4 aspect-square w-full rounded-2xl object-cover" src={checkinUrl} alt={`${post.display_name}'s gym check-in`} />}
@@ -83,7 +86,7 @@ export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = []
       <p className={`${post.kind === "pr" ? "mt-4" : "mt-4"} text-xl font-bold tracking-tight text-primary`}>
         {postBody(post)}
       </p>
-      {isLift && post.kg_hidden && <p className="mt-1 text-xs text-muted">Absolute kg is hidden for this athlete.</p>}
+      {category && (category === "weightlifting" || category === "calisthenics") && post.kg_hidden && <p className="mt-1 text-xs text-muted">Absolute kg is hidden for this athlete.</p>}
       {post.caption && <p className="mt-4 whitespace-pre-wrap text-sm text-secondary">{post.caption}</p>}
 
       {commentTags.length > 0 && (

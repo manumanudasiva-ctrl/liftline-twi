@@ -1,22 +1,26 @@
 import { redirect } from "next/navigation";
 import DeleteLogForm from "@/components/log/DeleteLogForm";
+import CategoryChip from "@/components/log/CategoryChip";
 import LogForms from "@/components/log/LogForms";
 import Card from "@/components/ui/Card";
 import { formatMadridDate, todayMadrid } from "@/lib/dates";
+import { formatLogDetails, isLogCategory, type LogCategory } from "@/lib/log-categories";
 import { createClient } from "@/lib/supabase/server";
 
 type LogPageProps = {
-  searchParams: Promise<{ tab?: string | string[] | undefined }>;
+  searchParams: Promise<{ tab?: string | string[] | undefined; category?: string | string[] | undefined }>;
 };
 
 type RecentLog =
-  | { type: "lift"; id: string; date: string; title: string; detail: string; createdAt: string }
+  | { type: "lift"; id: string; date: string; title: string; detail: string; createdAt: string; category: LogCategory }
   | { type: "bodyweight"; id: string; date: string; title: string; detail: string; createdAt: string };
 
 export default async function LogPage({ searchParams }: LogPageProps) {
   const params = await searchParams;
   const requestedTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
-  const activeTab = requestedTab === "bodyweight" ? "bodyweight" : "lift";
+  const requestedCategory = Array.isArray(params.category) ? params.category[0] : params.category;
+  const activeCategory = isLogCategory(requestedCategory) ? requestedCategory : "weightlifting";
+  const showBodyweight = requestedTab === "bodyweight";
   const supabase = await createClient();
   const {
     data: { user },
@@ -26,10 +30,10 @@ export default async function LogPage({ searchParams }: LogPageProps) {
 
   const [{ data: exercises }, { data: settings }, { data: lifts }, { data: bodyLogs }] = await Promise.all([
     supabase.from("exercises").select("id, name").order("id"),
-    supabase.from("profile_settings").select("default_visibility, hide_absolute_kg").eq("user_id", user.id).maybeSingle(),
+    supabase.from("profile_settings").select("default_visibility").eq("user_id", user.id).maybeSingle(),
     supabase
       .from("lift_logs")
-      .select("id, exercise_id, performed_on, sets, reps, weight_kg, e1rm_kg, note, created_at")
+      .select("id, category, exercise_id, activity_name, performed_on, sets, reps, weight_kg, e1rm_kg, duration_minutes, distance_km, note, created_at")
       .order("performed_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(15),
@@ -47,9 +51,10 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       type: "lift" as const,
       id: lift.id,
       date: lift.performed_on,
-      title: exerciseNames.get(lift.exercise_id) ?? "Lift",
-      detail: `${lift.sets} × ${lift.reps} @ ${Number(lift.weight_kg).toFixed(1)} kg · e1RM ${Number(lift.e1rm_kg).toFixed(1)} kg`,
+      title: (lift.exercise_id === null ? lift.activity_name : exerciseNames.get(lift.exercise_id)) ?? "Training",
+      detail: formatLogDetails({ category: lift.category, sets: lift.sets, reps: lift.reps, weightKg: lift.weight_kg, e1rmKg: lift.e1rm_kg, durationMinutes: lift.duration_minutes, distanceKm: lift.distance_km }),
       createdAt: lift.created_at,
+      category: lift.category,
     })),
     ...(bodyLogs ?? []).map((log) => ({
       type: "bodyweight" as const,
@@ -72,10 +77,10 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       </div>
 
       <LogForms
-        activeTab={activeTab}
+        activeCategory={activeCategory}
+        showBodyweight={showBodyweight}
         exercises={exercises ?? []}
         defaultVisibility={settings?.default_visibility ?? "private"}
-        hideAbsoluteKg={settings?.hide_absolute_kg ?? false}
         today={todayMadrid()}
       />
 
@@ -91,6 +96,7 @@ export default async function LogPage({ searchParams }: LogPageProps) {
             {recent.map((log) => (
               <div className="flex items-center justify-between gap-4 px-4 py-4" key={`${log.type}-${log.id}`}>
                 <div className="min-w-0">
+                  {log.type === "lift" && <div className="mb-2"><CategoryChip category={log.category} /></div>}
                   <p className="truncate text-sm font-medium text-primary">{log.title}</p>
                   <p className="mt-1 truncate text-xs text-muted">{log.detail}</p>
                   <time className="mt-1 block text-xs text-muted" dateTime={log.date}>{formatMadridDate(log.date)}</time>

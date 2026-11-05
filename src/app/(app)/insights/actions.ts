@@ -5,16 +5,18 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWeeklyCard, WeeklyCardError } from "@/lib/ai/generate-weekly-card";
 import type { WeeklyCardViewModel } from "@/lib/ai/types";
+import { logCategories } from "@/lib/log-categories";
 
 export type GenerateCardState = { ok: boolean; card?: WeeklyCardViewModel; error?: string; submitId?: string };
 export type AckCardState = { ok: boolean; error?: string; submitId?: string };
 
 export async function generateWeeklyCardAction(previousState: GenerateCardState, formData: FormData): Promise<GenerateCardState> {
   void previousState;
-  void formData;
   const submitId = crypto.randomUUID();
+  const category = z.enum(logCategories).safeParse(formData.get("category"));
+  if (!category.success) return { ok: false, error: "Choose a category.", submitId };
   try {
-    const card = await generateWeeklyCard();
+    const card = await generateWeeklyCard(category.data);
     revalidatePath("/insights");
     revalidatePath("/ai-log");
     return { ok: true, card, submitId };
