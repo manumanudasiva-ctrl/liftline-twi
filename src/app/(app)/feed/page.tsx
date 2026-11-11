@@ -37,7 +37,7 @@ export default async function FeedPage() {
         </div>
       </header>
 
-      <TodayCheckins checkins={checkinsToday} urls={todayCheckinUrls} streak={streak?.[0]?.streak ?? 0} todayState={streak?.[0]?.today_state ?? "open"} />
+      <TodayCheckins checkins={checkinsToday} urls={todayCheckinUrls} streak={streak?.[0]?.streak ?? 0} todayState={streak?.[0]?.today_state ?? "open"} frozenDays={streak?.[0]?.frozen_days ?? 0} />
 
       {error ? (
         <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">Could not load your feed. Try again.</p>
