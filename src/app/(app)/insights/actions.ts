@@ -18,6 +18,7 @@ export async function generateWeeklyCardAction(previousState: GenerateCardState,
   try {
     const card = await generateWeeklyCard(category.data);
     revalidatePath("/insights");
+    revalidatePath("/progress");
     revalidatePath("/ai-log");
     return { ok: true, card, submitId };
   } catch (error) {
@@ -40,5 +41,6 @@ export async function ackCard(_previousState: AckCardState, formData: FormData):
   if (error) return { ok: false, error: "Could not open this card. Try again.", submitId };
 
   revalidatePath("/insights");
+  revalidatePath("/progress");
   return { ok: true, submitId };
 }

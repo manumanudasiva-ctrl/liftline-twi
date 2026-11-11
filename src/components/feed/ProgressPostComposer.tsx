@@ -24,6 +24,7 @@ type ProgressPostComposerProps = {
   defaultText?: string;
   defaultVisibility: ProofVisibility;
   initiallyOpen?: boolean;
+  hideClose?: boolean;
   prSummary?: string;
   onClose?: () => void;
 };
@@ -34,6 +35,7 @@ export default function ProgressPostComposer({
   defaultText = "",
   defaultVisibility,
   initiallyOpen = false,
+  hideClose = false,
   prSummary,
   onClose,
 }: ProgressPostComposerProps) {
@@ -122,7 +124,7 @@ export default function ProgressPostComposer({
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Progress post</p>
           <h2 className="mt-2 text-xl font-semibold text-primary" id="progress-composer-heading">What moved forward?</h2>
         </div>
-        <Button aria-label="Close composer" size="sm" variant="ghost" onClick={close}><X size={18} aria-hidden="true" /></Button>
+        {!hideClose && <Button aria-label="Close composer" size="sm" variant="ghost" onClick={close}><X size={18} aria-hidden="true" /></Button>}
       </div>
 
       <form ref={formRef} action={action} onSubmit={submit} className="mt-4 space-y-4">

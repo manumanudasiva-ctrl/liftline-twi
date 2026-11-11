@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { Bell, UserPlus } from "lucide-react";
 import FeedList from "@/components/feed/FeedList";
-import ProgressPostComposer from "@/components/feed/ProgressPostComposer";
 import TodayCheckins from "@/components/feed/TodayCheckins";
 import type { FeedPost } from "@/components/feed/types";
 import { createClient } from "@/lib/supabase/server";
@@ -10,13 +10,12 @@ import type { Database } from "@/lib/types/db";
 
 export default async function FeedPage() {
   const supabase = await createClient();
-  const [{ data: posts, error }, { data: todayCheckins }, { data: streak }, { data: settings }] = await Promise.all([
+  const [{ data: posts, error }, { data: todayCheckins }, { data: streak }] = await Promise.all([
     supabase.rpc("get_feed", { p_before: new Date().toISOString(), p_limit: 20 }),
     supabase.rpc("get_today_checkins"),
     supabase.rpc("get_my_checkin_streak"),
-    supabase.from("profile_settings").select("default_visibility").maybeSingle(),
   ]);
-  const feedPosts = (posts ?? []) as FeedPost[];
+  const feedPosts = ((posts ?? []) as FeedPost[]).filter((post) => post.kind !== "checkin");
   const checkinsToday = (todayCheckins ?? []) as Database["public"]["Functions"]["get_today_checkins"]["Returns"];
   const authorIds = [...new Set(feedPosts.map((post) => post.author_id))];
   const { data: profiles } = authorIds.length
@@ -29,20 +28,16 @@ export default async function FeedPage() {
   const { commentTags, tagCommenters } = await getFeedCommentData(supabase, feedPosts.map((post) => post.post_id));
 
   return (
-    <section className="py-6">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Today</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-[-0.04em] text-primary">Your circle</h1>
+    <section className="py-4">
+      <header className="mb-4 flex min-h-11 items-center justify-between gap-4">
+        <Link className="text-2xl font-semibold tracking-[-0.05em] text-primary" href="/feed">LiftLine</Link>
+        <div className="flex items-center gap-1">
+          <Link className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-secondary hover:bg-surface hover:text-primary" href="/people" aria-label="Find people"><UserPlus size={22} aria-hidden="true" /></Link>
+          <Link className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-secondary hover:bg-surface hover:text-primary" href="/activity" aria-label="Activity"><Bell size={22} aria-hidden="true" /></Link>
         </div>
-        <div className="flex gap-2">
-          <Link className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 py-2 text-sm font-medium text-bg hover:brightness-95" href="/plan">Plan</Link>
-          <Link className="inline-flex min-h-11 items-center rounded-xl border border-border px-3 py-2 text-sm font-medium text-secondary hover:border-secondary hover:text-primary" href="/people">People</Link>
-        </div>
-      </div>
+      </header>
 
       <TodayCheckins checkins={checkinsToday} urls={todayCheckinUrls} streak={streak ?? 0} />
-      <div className="mb-6"><ProgressPostComposer defaultVisibility={settings?.default_visibility ?? "private"} /></div>
 
       {error ? (
         <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">Could not load your feed. Try again.</p>

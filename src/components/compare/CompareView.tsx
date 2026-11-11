@@ -45,7 +45,7 @@ function CompareAvatar({ name, label, avatarUrl }: { name: string; label: string
   );
 }
 
-export default function CompareView({ rows, initialMetric, avatars }: { rows: ComparisonRow[]; initialMetric: Metric; avatars: Record<string, string | null> }) {
+export default function CompareView({ rows, initialMetric, avatars, basePath = "/compare" }: { rows: ComparisonRow[]; initialMetric: Metric; avatars: Record<string, string | null>; basePath?: string }) {
   const router = useRouter();
   const [metric, setMetric] = useState(initialMetric);
   const exercises = [...new Map(rows.map((row) => [row.exercise_id, row.exercise_name])).entries()];
@@ -53,7 +53,7 @@ export default function CompareView({ rows, initialMetric, avatars }: { rows: Co
 
   const chooseMetric = (nextMetric: Metric) => {
     setMetric(nextMetric);
-    router.replace(`/compare?m=${nextMetric}`, { scroll: false });
+    router.replace(`${basePath}${basePath.includes("?") ? "&" : "?"}m=${nextMetric}`, { scroll: false });
   };
 
   return (

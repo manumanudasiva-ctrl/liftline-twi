@@ -30,7 +30,7 @@ export async function loadMoreFeed(_previousState: FeedActionState, formData: Fo
   const { data, error } = await supabase.rpc("get_feed", { p_before: parsed.data, p_limit: 20 });
   if (error) return { ok: false, posts: [], checkinUrls: {}, avatars: {}, error: "Could not load more posts. Try again.", submitId };
 
-  const posts = (data ?? []) as FeedPost[];
+  const posts = ((data ?? []) as FeedPost[]).filter((post) => post.kind !== "checkin");
   const checkinUrls = await signCheckinUrls(posts.map((post) => post.checkin_photo_path ?? ""));
   const postUrls = await signPostUrls(posts.map((post) => post.photo_path ?? ""));
   const authorIds = [...new Set(posts.map((post) => post.author_id))];
