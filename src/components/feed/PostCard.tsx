@@ -49,7 +49,7 @@ function postBody(post: FeedPost) {
     return `${percent(post.bodyweight_change_pct)} since start`;
   }
 
-  return "Gym check-in";
+  return "Workout proof";
 }
 
 export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = [], tagCommenters = [] }: { post: FeedPost; avatarUrl?: string | null; checkinUrl?: string; commentTags?: CommentTag[]; tagCommenters?: FeedCommenters[string] }) {
@@ -73,12 +73,12 @@ export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = []
 
       {post.kind === "pr" && <div className="mt-4 inline-flex rounded-full bg-accent px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-bg">New PR</div>}
       {category && <div className="mt-4"><CategoryChip category={category} /></div>}
-      {post.kind === "checkin" && (
+      {(checkinUrl || post.checkin_date) && (
         <>
-          {checkinUrl && <img className="mt-4 aspect-square w-full rounded-2xl object-cover" src={checkinUrl} alt={`${post.display_name}'s gym check-in`} />}
-          {post.checkin_date && (
-            <span className="mt-4 inline-flex rounded-full border border-border bg-surface-2 px-4 py-1 text-xs font-bold text-primary" title="Captured in-app on this date, one per day">
-              ✓ Same-day check-in · {formatMadridDate(post.checkin_date)}
+          {checkinUrl && <img className="mt-4 aspect-square w-full rounded-2xl object-cover" src={checkinUrl} alt={`${post.display_name}'s workout proof`} />}
+          {post.checkin_date && checkinUrl && (
+            <span className="mt-4 inline-flex rounded-full border border-border bg-surface-2 px-4 py-1 text-xs font-bold text-primary" title="Workout proof from this date">
+              ✓ Proof · {formatMadridDate(post.checkin_date)}
             </span>
           )}
         </>

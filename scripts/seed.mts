@@ -356,7 +356,7 @@ for (const person of cast) {
     const assetUrl = new URL(`./seed-assets/checkins/${selectDemoCheckinAsset(person.username, index)}`, import.meta.url);
     const body = await readFile(assetUrl);
     await checked(admin.storage.from("checkins").upload(path, body, { contentType: "image/jpeg", cacheControl: "3600", upsert: true }), `Could not upload ${person.username} check-in`);
-    const checkin = await checked(admin.from("checkins").upsert({ user_id: userId, checkin_date: date, photo_path: path, created_at: timestamp(date, 19) }, { onConflict: "user_id,checkin_date" }).select("id").single(), `Could not upsert ${person.username} check-in`) as { id: string };
+    const checkin = await checked(admin.from("checkins").upsert({ user_id: userId, checkin_date: date, photo_path: path, visibility: person.visibility, created_at: timestamp(date, 19) }, { onConflict: "user_id,checkin_date" }).select("id").single(), `Could not upsert ${person.username} check-in`) as { id: string };
     await checked(admin.from("posts").upsert({ id: stableId(`post:checkin:${person.username}:${date}`), user_id: userId, kind: "checkin", checkin_id: checkin.id, caption: index % 2 === 0 ? "Showing up counts." : "One session at a time.", visibility: person.visibility, created_at: timestamp(date, 19) }, { onConflict: "id" }), `Could not upsert ${person.username} check-in post`);
   }
 }

@@ -202,6 +202,7 @@ export function PlanItemCheckbox({ itemId, initialChecked }: { itemId: string; i
   const [state, action, pending] = useActionState(setPlanItemCheck, initialState);
   const [checked, setChecked] = useState(initialChecked);
   const formRef = useRef<HTMLFormElement>(null);
+  const completedRef = useRef<HTMLInputElement>(null);
   useEffect(() => setChecked(initialChecked), [initialChecked]);
   useEffect(() => {
     if (state.error) setChecked(initialChecked);
@@ -209,7 +210,7 @@ export function PlanItemCheckbox({ itemId, initialChecked }: { itemId: string; i
   return (
     <form ref={formRef} action={action} className="shrink-0">
       <input type="hidden" name="item_id" value={itemId} />
-      <input type="hidden" name="completed" value={checked ? "true" : "false"} />
+      <input ref={completedRef} type="hidden" name="completed" value={checked ? "true" : "false"} />
       <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center" aria-label={checked ? "Mark incomplete" : "Mark complete"}>
         <input
           className="h-6 w-6 rounded border-border accent-accent"
@@ -217,7 +218,9 @@ export function PlanItemCheckbox({ itemId, initialChecked }: { itemId: string; i
           checked={checked}
           disabled={pending}
           onChange={(event) => {
-            setChecked(event.target.checked);
+            const nextChecked = event.target.checked;
+            setChecked(nextChecked);
+            if (completedRef.current) completedRef.current.value = nextChecked ? "true" : "false";
             window.setTimeout(() => formRef.current?.requestSubmit(), 0);
           }}
         />

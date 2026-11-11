@@ -53,13 +53,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   const today = todayMadrid();
   const firstDay = shiftDate(today, -55);
   const { data: checkinRows } = summary.can_view_progress
-    ? await supabase.from("checkins").select("checkin_date").eq("user_id", summary.id).gte("checkin_date", firstDay).lte("checkin_date", today)
+    ? await supabase.rpc("get_checkin_dates", { p_user_id: summary.id, p_start: firstDay, p_end: today })
     : { data: [] };
   const { data: headlineSeries } = summary.can_view_progress
     ? await supabase.rpc("get_progress_series", { p_user_id: summary.id })
     : { data: [] };
   const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", summary.id).maybeSingle();
-  const checkinDates = new Set((checkinRows ?? []).map((row) => row.checkin_date));
+  const checkinDates = new Set((checkinRows ?? []).map((row: { checkin_date: string }) => row.checkin_date));
   const progressSeries = (headlineSeries ?? []) as Database["public"]["Functions"]["get_progress_series"]["Returns"];
   const liftPoints = progressSeries.filter((point) => point.series === "lift");
   const prDays = new Set<string>();

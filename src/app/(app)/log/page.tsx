@@ -3,11 +3,13 @@ import { redirect } from "next/navigation";
 import { CalendarCheck, ChevronRight } from "lucide-react";
 import DeleteLogForm from "@/components/log/DeleteLogForm";
 import CategoryChip from "@/components/log/CategoryChip";
-import LogForms from "@/components/log/LogForms";
+import LogFlow from "@/components/log/LogFlow";
 import Card from "@/components/ui/Card";
 import { formatMadridDate, todayMadrid } from "@/lib/dates";
 import { formatLogDetails, isLogCategory, type LogCategory } from "@/lib/log-categories";
+import { signCheckinUrls } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
+import { suggestionForStoredCheck } from "@/lib/wellness";
 
 type LogPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -31,9 +33,10 @@ export default async function LogPage({ searchParams }: LogPageProps) {
 
   if (!user) redirect("/login");
 
-  const [{ data: exercises }, { data: settings }, { data: lifts }, { data: bodyLogs }] = await Promise.all([
+  const today = todayMadrid();
+  const [{ data: exercises }, { data: todayProof }, { data: lifts }, { data: bodyLogs }, { data: wellnessCheck }] = await Promise.all([
     supabase.from("exercises").select("id, name").order("id"),
-    supabase.from("profile_settings").select("default_visibility").eq("user_id", user.id).maybeSingle(),
+    supabase.from("checkins").select("id, photo_path, visibility").eq("user_id", user.id).eq("checkin_date", today).maybeSingle(),
     supabase
       .from("lift_logs")
       .select("id, category, exercise_id, activity_name, performed_on, sets, reps, weight_kg, e1rm_kg, duration_minutes, distance_km, note, created_at")
@@ -46,7 +49,12 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       .order("logged_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(15),
+    supabase.from("wellness_checks").select("feeling, nothing_hurts, areas").eq("user_id", user.id).eq("checked_on", today).maybeSingle(),
   ]);
+  const signedProofUrls = todayProof ? await signCheckinUrls([todayProof.photo_path]) : {};
+  const existingProof = todayProof && signedProofUrls[todayProof.photo_path]
+    ? { id: todayProof.id, imageUrl: signedProofUrls[todayProof.photo_path], visibility: todayProof.visibility }
+    : null;
 
   const exerciseNames = new Map((exercises ?? []).map((exercise) => [exercise.id, exercise.name]));
   const requestedExercise = Number(value("exercise_id"));
@@ -95,13 +103,15 @@ export default async function LogPage({ searchParams }: LogPageProps) {
         <ChevronRight className="shrink-0 text-muted" size={18} aria-hidden="true" />
       </Link>
 
-      <LogForms
+      <LogFlow
         activeCategory={activeCategory}
         showBodyweight={showBodyweight}
         exercises={exercises ?? []}
-        defaultVisibility={settings?.default_visibility ?? "private"}
-        today={todayMadrid()}
+        existingProof={existingProof}
+        today={today}
+        userId={user.id}
         prefill={prefill}
+        initialSuggestion={suggestionForStoredCheck(wellnessCheck)}
       />
 
       <section className="mt-10" aria-labelledby="recent-heading">
