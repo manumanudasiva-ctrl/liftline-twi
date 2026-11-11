@@ -10,7 +10,7 @@ type Table<Row, Insert, Update> = {
 type Visibility = "private" | "followers" | "public";
 type FollowStatus = "pending" | "accepted";
 type CommentTag = "form_tip" | "encouragement" | "nutrition_idea";
-type PostKind = "lift" | "pr" | "bodyweight" | "checkin";
+type PostKind = "lift" | "pr" | "bodyweight" | "checkin" | "milestone" | "goal";
 type GoalType = "strength" | "hypertrophy" | "fat_loss" | "recomp" | "general";
 export type LogCategory = "weightlifting" | "calisthenics" | "cardio" | "mobility";
 type WellnessFeeling = "great" | "ok" | "tired";
@@ -282,6 +282,8 @@ export type Database = {
           body_log_id: string | null;
           checkin_id: string | null;
           caption: string | null;
+          text: string | null;
+          photo_path: string | null;
           visibility: Visibility;
           created_at: string;
         },
@@ -293,6 +295,8 @@ export type Database = {
           body_log_id?: string | null;
           checkin_id?: string | null;
           caption?: string | null;
+          text?: string | null;
+          photo_path?: string | null;
           visibility?: Visibility;
           created_at?: string;
         },
@@ -302,6 +306,8 @@ export type Database = {
           body_log_id?: string | null;
           checkin_id?: string | null;
           caption?: string | null;
+          text?: string | null;
+          photo_path?: string | null;
           visibility?: Visibility;
         }
       >;
@@ -433,11 +439,13 @@ export type Database = {
         Returns: Array<{ checkin_date: string }>;
       };
       get_feed: {
-        Args: { p_before?: string; p_limit?: number };
+        Args: { p_before?: string; p_limit?: number; p_post_id?: string };
         Returns: Array<{
           post_id: string;
           kind: PostKind;
           caption: string | null;
+          text: string | null;
+          photo_path: string | null;
           visibility: Visibility;
           created_at: string;
           author_id: string;
@@ -460,6 +468,24 @@ export type Database = {
           checkin_date: string | null;
           comment_count: number;
         }>;
+      };
+      get_today_checkins: {
+        Args: Record<never, never>;
+        Returns: Array<{
+          checkin_id: string;
+          checkin_date: string;
+          photo_path: string;
+          visibility: Visibility;
+          author_id: string;
+          username: string;
+          display_name: string;
+          avatar_url: string | null;
+          is_me: boolean;
+        }>;
+      };
+      get_my_checkin_streak: {
+        Args: Record<never, never>;
+        Returns: number;
       };
       get_profile_summary: {
         Args: { p_username: string };

@@ -7,7 +7,6 @@ import LogFlow from "@/components/log/LogFlow";
 import Card from "@/components/ui/Card";
 import { formatMadridDate, todayMadrid } from "@/lib/dates";
 import { formatLogDetails, isLogCategory, type LogCategory } from "@/lib/log-categories";
-import { signCheckinUrls } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { suggestionForStoredCheck } from "@/lib/wellness";
 
@@ -34,9 +33,9 @@ export default async function LogPage({ searchParams }: LogPageProps) {
   if (!user) redirect("/login");
 
   const today = todayMadrid();
-  const [{ data: exercises }, { data: todayProof }, { data: lifts }, { data: bodyLogs }, { data: wellnessCheck }] = await Promise.all([
+  const [{ data: exercises }, { data: settings }, { data: lifts }, { data: bodyLogs }, { data: wellnessCheck }] = await Promise.all([
     supabase.from("exercises").select("id, name").order("id"),
-    supabase.from("checkins").select("id, photo_path, visibility").eq("user_id", user.id).eq("checkin_date", today).maybeSingle(),
+    supabase.from("profile_settings").select("default_visibility").eq("user_id", user.id).maybeSingle(),
     supabase
       .from("lift_logs")
       .select("id, category, exercise_id, activity_name, performed_on, sets, reps, weight_kg, e1rm_kg, duration_minutes, distance_km, note, created_at")
@@ -51,10 +50,6 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       .limit(15),
     supabase.from("wellness_checks").select("feeling, nothing_hurts, areas").eq("user_id", user.id).eq("checked_on", today).maybeSingle(),
   ]);
-  const signedProofUrls = todayProof ? await signCheckinUrls([todayProof.photo_path]) : {};
-  const existingProof = todayProof && signedProofUrls[todayProof.photo_path]
-    ? { id: todayProof.id, imageUrl: signedProofUrls[todayProof.photo_path], visibility: todayProof.visibility }
-    : null;
 
   const exerciseNames = new Map((exercises ?? []).map((exercise) => [exercise.id, exercise.name]));
   const requestedExercise = Number(value("exercise_id"));
@@ -107,9 +102,8 @@ export default async function LogPage({ searchParams }: LogPageProps) {
         activeCategory={activeCategory}
         showBodyweight={showBodyweight}
         exercises={exercises ?? []}
-        existingProof={existingProof}
         today={today}
-        userId={user.id}
+        defaultVisibility={settings?.default_visibility ?? "private"}
         prefill={prefill}
         initialSuggestion={suggestionForStoredCheck(wellnessCheck)}
       />

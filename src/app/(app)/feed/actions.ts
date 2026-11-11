@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { FeedPost } from "@/components/feed/types";
-import { signCheckinUrls } from "@/lib/storage";
+import { signCheckinUrls, signPostUrls } from "@/lib/storage";
 import { getFeedCommentData } from "@/lib/feed-comments";
 import type { FeedAvatars } from "@/components/feed/types";
 
@@ -11,6 +11,7 @@ export type FeedActionState = {
   ok: boolean;
   posts: FeedPost[];
   checkinUrls: Record<string, string>;
+  postUrls?: Record<string, string>;
   avatars: FeedAvatars;
   commentTags?: Awaited<ReturnType<typeof getFeedCommentData>>["commentTags"];
   tagCommenters?: Awaited<ReturnType<typeof getFeedCommentData>>["tagCommenters"];
@@ -31,11 +32,12 @@ export async function loadMoreFeed(_previousState: FeedActionState, formData: Fo
 
   const posts = (data ?? []) as FeedPost[];
   const checkinUrls = await signCheckinUrls(posts.map((post) => post.checkin_photo_path ?? ""));
+  const postUrls = await signPostUrls(posts.map((post) => post.photo_path ?? ""));
   const authorIds = [...new Set(posts.map((post) => post.author_id))];
   const { data: profiles } = authorIds.length
     ? await supabase.from("profiles").select("id, avatar_url").in("id", authorIds)
     : { data: [] };
   const avatars = Object.fromEntries((profiles ?? []).map((profile) => [profile.id, profile.avatar_url]));
   const commentData = await getFeedCommentData(supabase, posts.map((post) => post.post_id));
-  return { ok: true, posts, checkinUrls, avatars, ...commentData, submitId };
+  return { ok: true, posts, checkinUrls, postUrls, avatars, ...commentData, submitId };
 }

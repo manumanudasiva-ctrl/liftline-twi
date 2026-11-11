@@ -1,20 +1,31 @@
 import Link from "next/link";
 import FeedList from "@/components/feed/FeedList";
+import ProgressPostComposer from "@/components/feed/ProgressPostComposer";
+import TodayCheckins from "@/components/feed/TodayCheckins";
 import type { FeedPost } from "@/components/feed/types";
 import { createClient } from "@/lib/supabase/server";
-import { signCheckinUrls } from "@/lib/storage";
+import { signCheckinUrls, signPostUrls } from "@/lib/storage";
 import { getFeedCommentData } from "@/lib/feed-comments";
+import type { Database } from "@/lib/types/db";
 
 export default async function FeedPage() {
   const supabase = await createClient();
-  const { data: posts, error } = await supabase.rpc("get_feed", { p_before: new Date().toISOString(), p_limit: 20 });
+  const [{ data: posts, error }, { data: todayCheckins }, { data: streak }, { data: settings }] = await Promise.all([
+    supabase.rpc("get_feed", { p_before: new Date().toISOString(), p_limit: 20 }),
+    supabase.rpc("get_today_checkins"),
+    supabase.rpc("get_my_checkin_streak"),
+    supabase.from("profile_settings").select("default_visibility").maybeSingle(),
+  ]);
   const feedPosts = (posts ?? []) as FeedPost[];
+  const checkinsToday = (todayCheckins ?? []) as Database["public"]["Functions"]["get_today_checkins"]["Returns"];
   const authorIds = [...new Set(feedPosts.map((post) => post.author_id))];
   const { data: profiles } = authorIds.length
     ? await supabase.from("profiles").select("id, avatar_url").in("id", authorIds)
     : { data: [] };
   const avatars = Object.fromEntries((profiles ?? []).map((profile) => [profile.id, profile.avatar_url]));
   const checkinUrls = await signCheckinUrls(feedPosts.map((post) => post.checkin_photo_path ?? ""));
+  const postUrls = await signPostUrls(feedPosts.map((post) => post.photo_path ?? ""));
+  const todayCheckinUrls = await signCheckinUrls(checkinsToday.map((checkin) => checkin.photo_path));
   const { commentTags, tagCommenters } = await getFeedCommentData(supabase, feedPosts.map((post) => post.post_id));
 
   return (
@@ -30,10 +41,13 @@ export default async function FeedPage() {
         </div>
       </div>
 
+      <TodayCheckins checkins={checkinsToday} urls={todayCheckinUrls} streak={streak ?? 0} />
+      <div className="mb-6"><ProgressPostComposer defaultVisibility={settings?.default_visibility ?? "private"} /></div>
+
       {error ? (
         <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">Could not load your feed. Try again.</p>
       ) : (
-        <FeedList initialPosts={feedPosts} initialCheckinUrls={checkinUrls} initialAvatars={avatars} initialCommentTags={commentTags} initialTagCommenters={tagCommenters} />
+        <FeedList initialPosts={feedPosts} initialCheckinUrls={checkinUrls} initialPostUrls={postUrls} initialAvatars={avatars} initialCommentTags={commentTags} initialTagCommenters={tagCommenters} />
       )}
     </section>
   );

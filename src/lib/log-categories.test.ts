@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatLogDetails, getCategoryDetails, isPrEligible, trainingLogSchema } from "./log-categories";
+import { formatLogDetails, getCategoryDetails, isPersonalRecord, isPrEligible, trainingLogSchema } from "./log-categories";
 
-const common = { performed_on: "2026-11-05", note: null, caption: null, visibility: "private" } as const;
+const common = { performed_on: "2026-11-05", note: null } as const;
 
 test("validates the required fields for every category", () => {
   assert.equal(trainingLogSchema.safeParse({ ...common, category: "weightlifting", exercise_id: "1", sets: "3", reps: "5", weight_kg: "80" }).success, true);
@@ -35,6 +35,13 @@ test("limits PR eligibility to weightlifting", () => {
   assert.equal(isPrEligible("weightlifting"), true);
   assert.equal(isPrEligible("calisthenics"), false);
   assert.equal(isPrEligible("cardio"), false);
+});
+
+test("treats the first weightlifting log and later e1RM improvements as PRs", () => {
+  assert.equal(isPersonalRecord("weightlifting", 80, undefined), true);
+  assert.equal(isPersonalRecord("weightlifting", 85, 80), true);
+  assert.equal(isPersonalRecord("weightlifting", 80, 80), false);
+  assert.equal(isPersonalRecord("calisthenics", 85, undefined), false);
 });
 
 test("formats category-specific history and feed details", () => {

@@ -8,7 +8,7 @@ import TagChip, { type CommentTag } from "@/components/feed/TagChip";
 import type { FeedPost } from "@/components/feed/types";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/types/db";
-import { signCheckinUrls } from "@/lib/storage";
+import { signCheckinUrls, signPostUrls } from "@/lib/storage";
 
 type Comment = Database["public"]["Tables"]["comments"]["Row"];
 
@@ -24,10 +24,11 @@ export default async function PostPage({ params, searchParams }: { params: Promi
   if (postError || !post) notFound();
 
   const before = new Date(new Date(post.created_at).getTime() + 1).toISOString();
-  const { data: feedPosts } = await supabase.rpc("get_feed", { p_before: before, p_limit: 50 });
+  const { data: feedPosts } = await supabase.rpc("get_feed", { p_before: before, p_limit: 1, p_post_id: id });
   const feedPost = (feedPosts as FeedPost[] | null | undefined)?.find((item) => item.post_id === post.id);
   if (!feedPost) notFound();
   const checkinUrls = await signCheckinUrls(feedPost.checkin_photo_path ? [feedPost.checkin_photo_path] : []);
+  const postUrls = await signPostUrls(feedPost.photo_path ? [feedPost.photo_path] : []);
   const { data: postAuthor } = await supabase.from("profiles").select("avatar_url").eq("id", feedPost.author_id).maybeSingle();
 
   const { data: commentRows, error: commentsError } = await supabase
@@ -54,7 +55,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
           <MessageCircle className="text-muted" size={16} aria-hidden="true" />
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Training post</p>
         </div>
-        <PostCard post={feedPost} avatarUrl={postAuthor?.avatar_url} checkinUrl={feedPost.checkin_photo_path ? checkinUrls[feedPost.checkin_photo_path] : undefined} />
+        <PostCard post={feedPost} avatarUrl={postAuthor?.avatar_url} checkinUrl={feedPost.checkin_photo_path ? checkinUrls[feedPost.checkin_photo_path] : undefined} postPhotoUrl={feedPost.photo_path ? postUrls[feedPost.photo_path] : undefined} />
       </div>
       <CommentComposer postId={id} />
 

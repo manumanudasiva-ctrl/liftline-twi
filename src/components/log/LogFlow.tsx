@@ -9,7 +9,7 @@ type LogFlowProps = LogFormsProps & {
   initialSuggestion: WellnessSuggestion | null;
 };
 
-// Warm-up check, then the proof step and log form. Move the check branch to change that order.
+// Keep the L13 warm-up check ahead of the unchanged logging form.
 export default function LogFlow({ initialSuggestion, ...logProps }: LogFlowProps) {
   const [suggestion, setSuggestion] = useState(initialSuggestion);
   const [showCheck, setShowCheck] = useState(initialSuggestion === null);
