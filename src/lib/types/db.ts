@@ -439,7 +439,7 @@ export type Database = {
         Returns: Array<{ checkin_date: string }>;
       };
       get_feed: {
-        Args: { p_before?: string; p_limit?: number };
+        Args: { p_before?: string; p_limit?: number; p_post_id?: string };
         Returns: Array<{
           post_id: string;
           kind: PostKind;

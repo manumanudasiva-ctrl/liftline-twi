@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { todayMadrid } from "@/lib/dates";
-import { isPrEligible, trainingLogSchema } from "@/lib/log-categories";
+import { isPersonalRecord, trainingLogSchema } from "@/lib/log-categories";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/types/db";
 
@@ -108,12 +108,12 @@ export async function createTrainingLog(_previousState: LogActionState, formData
   if (liftError || !lift) return { ok: false, error: "Could not save your log. Check the values and try again." };
 
   const e1rm = lift.e1rm_kg === null ? undefined : Number(lift.e1rm_kg);
-  const previous = previousResult.data;
-  const isPR = isPrEligible(values.category)
-    && e1rm !== undefined
-    && previous?.e1rm_kg !== null
-    && previous?.e1rm_kg !== undefined
-    && e1rm > Number(previous.e1rm_kg);
+  const previousE1rm = previousResult.data?.e1rm_kg;
+  const isPR = isPersonalRecord(
+    values.category,
+    e1rm,
+    previousE1rm == null ? previousE1rm : Number(previousE1rm),
+  );
 
   revalidateLogs();
   return { ok: true, isPR, e1rm, liftLogId: lift.id, submitId: crypto.randomUUID() };

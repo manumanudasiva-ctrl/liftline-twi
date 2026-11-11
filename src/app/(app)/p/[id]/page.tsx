@@ -24,7 +24,7 @@ export default async function PostPage({ params, searchParams }: { params: Promi
   if (postError || !post) notFound();
 
   const before = new Date(new Date(post.created_at).getTime() + 1).toISOString();
-  const { data: feedPosts } = await supabase.rpc("get_feed", { p_before: before, p_limit: 50 });
+  const { data: feedPosts } = await supabase.rpc("get_feed", { p_before: before, p_limit: 1, p_post_id: id });
   const feedPost = (feedPosts as FeedPost[] | null | undefined)?.find((item) => item.post_id === post.id);
   if (!feedPost) notFound();
   const checkinUrls = await signCheckinUrls(feedPost.checkin_photo_path ? [feedPost.checkin_photo_path] : []);

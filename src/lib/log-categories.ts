@@ -50,6 +50,10 @@ export function isPrEligible(category: LogCategory) {
   return category === "weightlifting";
 }
 
+export function isPersonalRecord(category: LogCategory, e1rm: number | undefined, previousE1rm: number | null | undefined) {
+  return isPrEligible(category) && e1rm !== undefined && (previousE1rm == null || e1rm > previousE1rm);
+}
+
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.");
 const noteSchema = z.string().trim().max(280, "Note must be 280 characters or fewer.").nullable();
 const activitySchema = z.string().trim().min(1, "Enter an activity or exercise.").max(80, "Name must be 80 characters or fewer.");

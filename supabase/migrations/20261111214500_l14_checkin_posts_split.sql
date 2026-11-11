@@ -147,8 +147,13 @@ create policy post_photos_obj_delete on storage.objects for delete to authentica
 );
 
 drop function if exists public.get_feed(timestamptz, int);
+drop function if exists public.get_feed(timestamptz, int, uuid);
 
-create function public.get_feed(p_before timestamptz default now(), p_limit int default 20)
+create function public.get_feed(
+  p_before timestamptz default now(),
+  p_limit int default 20,
+  p_post_id uuid default null
+)
 returns table (
   post_id uuid, kind public.post_kind, caption text, text text, photo_path text,
   visibility public.visibility, created_at timestamptz,
@@ -192,7 +197,10 @@ language sql stable security definer set search_path = public as $$
   left join public.checkins c on c.id = coalesce(p.checkin_id, l.checkin_id, b.checkin_id)
   where auth.uid() is not null
     and p.created_at < p_before
-    and p.kind::text <> 'checkin'
+    and (
+      (p_post_id is null and p.kind::text <> 'checkin')
+      or p.id = p_post_id
+    )
     and (
       p.user_id = auth.uid()
       or p.visibility::text = 'public'
@@ -212,7 +220,7 @@ returns table (
 )
 language sql stable security definer set search_path = public as $$
   select c.id, c.checkin_date, c.photo_path, c.visibility,
-    pr.id, pr.username, pr.display_name, pr.avatar_url, c.user_id = auth.uid()
+    pr.id, pr.username, pr.display_name, pr.avatar_url, c.user_id = auth.uid() as is_me
   from public.checkins c
   join public.profiles pr on pr.id = c.user_id
   where auth.uid() is not null
@@ -245,7 +253,7 @@ language sql stable security definer set search_path = public as $$
   where checkin_date = (now() at time zone 'Europe/Madrid')::date - days_back::integer;
 $$;
 
-revoke execute on function public.get_feed(timestamptz, int),
+revoke execute on function public.get_feed(timestamptz, int, uuid),
   public.get_today_checkins(), public.get_my_checkin_streak() from public, anon;
-grant execute on function public.get_feed(timestamptz, int),
+grant execute on function public.get_feed(timestamptz, int, uuid),
   public.get_today_checkins(), public.get_my_checkin_streak() to authenticated;
