@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { todayMadrid } from "@/lib/dates";
+import { buildStandaloneCheckinInsert } from "@/lib/social-posts";
 import { createClient } from "@/lib/supabase/server";
 
 export type CheckinActionState = {
@@ -14,7 +16,6 @@ const visibilitySchema = z.enum(["private", "followers", "public"]);
 function checkinSchema(userId: string) {
   return z.object({
     photo_path: z.string().trim().min(1, "Choose a photo first.").refine((value) => value.startsWith(`${userId}/`), "That photo is not valid for your account."),
-    caption: z.string().trim().max(280, "Caption must be 280 characters or fewer."),
     visibility: visibilitySchema,
   });
 }
@@ -36,10 +37,15 @@ export async function createCheckin(_previousState: CheckinActionState, formData
     return { ok: false, error: "Your session has expired. Sign in again.", submitId };
   }
 
+  let visibility = formData.get("visibility");
+  if (visibility === null) {
+    const { data: settings } = await supabase.from("profile_settings").select("default_visibility").eq("user_id", user.id).maybeSingle();
+    visibility = settings?.default_visibility ?? "private";
+  }
+
   const parsed = checkinSchema(user.id).safeParse({
     photo_path: photoPath,
-    caption: typeof formData.get("caption") === "string" ? formData.get("caption") : "",
-    visibility: formData.get("visibility") ?? "private",
+    visibility,
   });
 
   if (!parsed.success) {
@@ -49,7 +55,11 @@ export async function createCheckin(_previousState: CheckinActionState, formData
 
   const { data: checkin, error: checkinError } = await supabase
     .from("checkins")
-    .insert({ photo_path: parsed.data.photo_path, visibility: parsed.data.visibility })
+    .insert(buildStandaloneCheckinInsert({
+      checkinDate: todayMadrid(),
+      photoPath: parsed.data.photo_path,
+      visibility: parsed.data.visibility,
+    }))
     .select("id")
     .single();
 
@@ -59,19 +69,6 @@ export async function createCheckin(_previousState: CheckinActionState, formData
       return { ok: false, error: "Already checked in today", submitId };
     }
     return { ok: false, error: "Could not save your check-in. Try again.", submitId };
-  }
-
-  const { error: postError } = await supabase.from("posts").insert({
-    kind: "checkin",
-    checkin_id: checkin.id,
-    caption: parsed.data.caption || null,
-    visibility: parsed.data.visibility,
-  });
-
-  if (postError) {
-    await supabase.from("checkins").delete().eq("id", checkin.id).eq("user_id", user.id);
-    await removeUploadedPhoto(supabase, parsed.data.photo_path);
-    return { ok: false, error: "Your photo was uploaded but the check-in could not be shared. Try again.", submitId };
   }
 
   revalidatePath("/checkin");

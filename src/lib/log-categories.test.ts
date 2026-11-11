@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { formatLogDetails, getCategoryDetails, isPrEligible, trainingLogSchema } from "./log-categories";
 
-const common = { performed_on: "2026-11-05", note: null, caption: null, visibility: "private" } as const;
+const common = { performed_on: "2026-11-05", note: null } as const;
 
 test("validates the required fields for every category", () => {
   assert.equal(trainingLogSchema.safeParse({ ...common, category: "weightlifting", exercise_id: "1", sets: "3", reps: "5", weight_kg: "80" }).success, true);

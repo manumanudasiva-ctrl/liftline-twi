@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Lock, MessageCircle } from "lucide-react";
 import type { FeedCommenters, FeedPost } from "@/components/feed/types";
 import { formatMadridDate, formatMadridDateTime } from "@/lib/dates";
 import TagChip, { type CommentTag } from "@/components/feed/TagChip";
@@ -32,8 +33,9 @@ function percent(value: number | null) {
   return `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`;
 }
 
-function postBody(post: FeedPost) {
+function postBody(post: FeedPost): string | null {
   if (post.kind === "lift" || post.kind === "pr") {
+    if (!post.category && !post.exercise_name) return null;
     const category = isLogCategory(post.category) ? post.category : "weightlifting";
     const label = post.exercise_name ?? "Training";
     const details = formatLogDetails({ category, sets: post.sets, reps: post.reps, weightKg: post.weight_kg, e1rmKg: post.e1rm_kg, durationMinutes: post.duration_minutes, distanceKm: post.distance_km, weightHidden: post.kg_hidden });
@@ -49,12 +51,14 @@ function postBody(post: FeedPost) {
     return `${percent(post.bodyweight_change_pct)} since start`;
   }
 
-  return "Workout proof";
+  return null;
 }
 
-export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = [], tagCommenters = [] }: { post: FeedPost; avatarUrl?: string | null; checkinUrl?: string; commentTags?: CommentTag[]; tagCommenters?: FeedCommenters[string] }) {
+export default function PostCard({ post, avatarUrl, checkinUrl, postPhotoUrl, commentTags = [], tagCommenters = [] }: { post: FeedPost; avatarUrl?: string | null; checkinUrl?: string; postPhotoUrl?: string; commentTags?: CommentTag[]; tagCommenters?: FeedCommenters[string] }) {
   const isLift = post.kind === "lift" || post.kind === "pr";
   const category = isLift && isLogCategory(post.category) ? post.category : null;
+  const detail = postBody(post);
+  const progressLabel = post.kind === "pr" ? "New PR" : post.kind === "milestone" ? "Milestone" : post.kind === "goal" ? "Goal" : null;
 
   return (
     <Card as="article" className="press-scale">
@@ -68,11 +72,12 @@ export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = []
             {relativeTime(post.created_at)}
           </time>
         </div>
-        {post.is_me && post.visibility === "private" && <span className="text-sm text-muted" title="Private post" aria-label="Private post">🔒</span>}
+        {post.is_me && post.visibility === "private" && <Lock className="text-muted" size={16} aria-label="Private post" />}
       </div>
 
-      {post.kind === "pr" && <div className="mt-4 inline-flex rounded-full bg-accent px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-bg">New PR</div>}
+      {progressLabel && <div className="mt-4 inline-flex rounded-full bg-accent px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-bg">{progressLabel}</div>}
       {category && <div className="mt-4"><CategoryChip category={category} /></div>}
+      {postPhotoUrl && <img className="mt-4 aspect-[4/3] w-full rounded-2xl object-cover" src={postPhotoUrl} alt={`${post.display_name}'s progress post`} />}
       {(checkinUrl || post.checkin_date) && (
         <>
           {checkinUrl && <img className="mt-4 aspect-square w-full rounded-2xl object-cover" src={checkinUrl} alt={`${post.display_name}'s workout proof`} />}
@@ -83,11 +88,9 @@ export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = []
           )}
         </>
       )}
-      <p className={`${post.kind === "pr" ? "mt-4" : "mt-4"} text-xl font-bold tracking-tight text-primary`}>
-        {postBody(post)}
-      </p>
+      {detail && <p className="mt-4 text-xl font-bold tracking-tight text-primary">{detail}</p>}
       {category && (category === "weightlifting" || category === "calisthenics") && post.kg_hidden && <p className="mt-1 text-xs text-muted">Absolute kg is hidden for this athlete.</p>}
-      {post.caption && <p className="mt-4 whitespace-pre-wrap text-sm text-secondary">{post.caption}</p>}
+      {(post.text || post.caption) && <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-secondary">{post.text ?? post.caption}</p>}
 
       {commentTags.length > 0 && (
         <div className="mt-4 flex min-w-0 flex-wrap items-center gap-2">
@@ -111,7 +114,7 @@ export default function PostCard({ post, avatarUrl, checkinUrl, commentTags = []
 
       <div className="mt-4 border-t border-border pt-4">
         <Link className="text-sm font-medium text-secondary hover:text-secondary" href={`/p/${post.post_id}`}>
-          💬 {post.comment_count} · Give feedback
+          <MessageCircle className="mr-2 inline" size={15} aria-hidden="true" />{post.comment_count} · Reply with feedback
         </Link>
       </div>
     </Card>

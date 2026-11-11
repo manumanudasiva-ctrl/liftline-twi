@@ -51,9 +51,7 @@ export function isPrEligible(category: LogCategory) {
 }
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.");
-const visibilitySchema = z.enum(["private", "followers", "public"]);
 const noteSchema = z.string().trim().max(280, "Note must be 280 characters or fewer.").nullable();
-const captionSchema = z.string().trim().max(280, "Caption must be 280 characters or fewer.").nullable();
 const activitySchema = z.string().trim().min(1, "Enter an activity or exercise.").max(80, "Name must be 80 characters or fewer.");
 const setsSchema = z.coerce.number().int().min(1, "Sets must be at least 1.").max(20, "Sets must be 20 or fewer.");
 const repsSchema = z.coerce.number().int().min(1, "Reps must be at least 1.").max(50, "Reps must be 50 or fewer.");
@@ -66,8 +64,6 @@ const optionalNumber = (schema: z.ZodTypeAny) =>
 const common = {
   performed_on: dateSchema,
   note: noteSchema,
-  caption: captionSchema,
-  visibility: visibilitySchema,
 };
 
 export const trainingLogSchema = z.discriminatedUnion("category", [
