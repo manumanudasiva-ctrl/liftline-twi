@@ -10,7 +10,7 @@ export type CheckinActionState = {
   submitId?: string;
 };
 
-const visibilitySchema = z.enum(["private", "followers"]);
+const visibilitySchema = z.enum(["private", "followers", "public"]);
 function checkinSchema(userId: string) {
   return z.object({
     photo_path: z.string().trim().min(1, "Choose a photo first.").refine((value) => value.startsWith(`${userId}/`), "That photo is not valid for your account."),
@@ -39,7 +39,7 @@ export async function createCheckin(_previousState: CheckinActionState, formData
   const parsed = checkinSchema(user.id).safeParse({
     photo_path: photoPath,
     caption: typeof formData.get("caption") === "string" ? formData.get("caption") : "",
-    visibility: formData.get("visibility") === "followers" ? "followers" : "private",
+    visibility: formData.get("visibility") ?? "private",
   });
 
   if (!parsed.success) {
@@ -49,7 +49,7 @@ export async function createCheckin(_previousState: CheckinActionState, formData
 
   const { data: checkin, error: checkinError } = await supabase
     .from("checkins")
-    .insert({ photo_path: parsed.data.photo_path })
+    .insert({ photo_path: parsed.data.photo_path, visibility: parsed.data.visibility })
     .select("id")
     .single();
 

@@ -34,7 +34,7 @@ export default async function SettingsPage() {
     goal_text: settings.goal_text,
     target_bodyweight_kg: settings.target_bodyweight_kg,
     target_date: settings.target_date,
-    default_visibility: settings.default_visibility,
+    default_visibility: settings.default_visibility === "followers" ? "followers" : "private",
     hide_absolute_kg: settings.hide_absolute_kg,
   };
 

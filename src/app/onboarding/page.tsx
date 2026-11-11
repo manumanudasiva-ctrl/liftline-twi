@@ -31,7 +31,7 @@ export default async function OnboardingPage() {
     goal_text: settings?.goal_text ?? "",
     target_bodyweight_kg: settings?.target_bodyweight_kg ?? null,
     target_date: settings?.target_date ?? null,
-    default_visibility: settings?.default_visibility ?? "private",
+    default_visibility: settings?.default_visibility === "followers" ? "followers" : "private",
     hide_absolute_kg: settings?.hide_absolute_kg ?? false,
   };
 
