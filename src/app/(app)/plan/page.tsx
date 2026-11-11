@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Check, ChevronRight, Plus } from "lucide-react";
+import { CalendarDays, Check, ChevronRight, Plus } from "lucide-react";
 import {
   AddPlanItemForm,
   CreatePlanForm,
@@ -70,6 +70,13 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
         <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-primary">Today&apos;s work, in order.</h1>
         <p className="mt-4 text-secondary">Build private templates, then check off each item as you train.</p>
       </div>
+
+      <section className="mb-6 rounded-2xl border border-dashed border-border bg-surface px-4 py-4" aria-labelledby="streak-week-heading">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-accent"><CalendarDays size={20} aria-hidden="true" /></span>
+          <div><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold text-primary" id="streak-week-heading">Streak week</h2><span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Later update</span></div><p className="mt-2 text-sm leading-6 text-muted">The check-in week strip will appear here when rest-day streak data is available. No days are inferred from your plans.</p></div>
+        </div>
+      </section>
 
       {loadError ? (
         <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">Could not load your planner. The database migration may still need to be applied.</p>

@@ -35,6 +35,7 @@ async function currentUser() {
 
 function revalidateLogs() {
   revalidatePath("/log");
+  revalidatePath("/progress");
   revalidatePath("/u/[username]", "page");
 }
 

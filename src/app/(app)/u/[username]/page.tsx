@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Flame } from "lucide-react";
+import { Flame, Settings, Trophy } from "lucide-react";
 import { ApproveRequestForm, DeclineForm, FollowButton } from "@/components/people/PeopleActions";
-import CountUpNumber from "@/components/progress/CountUpNumber";
-import ProgressSection from "@/components/progress/ProgressSection";
+import PRList from "@/components/progress/PRList";
 import { createClient } from "@/lib/supabase/server";
 import { todayMadrid } from "@/lib/dates";
 import type { Database } from "@/lib/types/db";
@@ -33,8 +32,13 @@ function goalLabel(goalType: string | null) {
   return goalType ? goalType.replace("_", " ") : "Goal";
 }
 
-export default async function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
+type ProfileTab = "posts" | "checkins" | "prs";
+
+export default async function ProfilePage({ params, searchParams }: { params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string | string[] }> }) {
   const { username } = await params;
+  const query = await searchParams;
+  const requestedTab = Array.isArray(query.tab) ? query.tab[0] : query.tab;
+  const activeTab: ProfileTab = requestedTab === "checkins" || requestedTab === "prs" ? requestedTab : "posts";
   const supabase = await createClient();
   const {
     data: { user },
@@ -59,6 +63,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
     ? await supabase.rpc("get_progress_series", { p_user_id: summary.id })
     : { data: [] };
   const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", summary.id).maybeSingle();
+  const { data: profilePosts } = activeTab === "posts"
+    ? await supabase.from("posts").select("id, kind, text, caption, visibility, created_at").eq("user_id", summary.id).order("created_at", { ascending: false }).limit(20)
+    : { data: [] };
   const checkinDates = new Set((checkinRows ?? []).map((row: { checkin_date: string }) => row.checkin_date));
   const progressSeries = (headlineSeries ?? []) as Database["public"]["Functions"]["get_progress_series"]["Returns"];
   const liftPoints = progressSeries.filter((point) => point.series === "lift");
@@ -73,26 +80,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
       bestByExercise.set(point.exercise_id, value);
     }
   }
-  const bestLiftPoint = liftPoints.reduce<(typeof liftPoints)[number] | null>((best, point) => !best || Number(point.value) > Number(best.value) ? point : best, null);
-  const bestLift = bestLiftPoint ? Number(bestLiftPoint.value) : null;
-  const bestLiftName = bestLiftPoint?.exercise_name ?? "Best lift";
-  const bestLiftSeries = bestLiftPoint ? liftPoints.filter((point) => point.exercise_id === bestLiftPoint.exercise_id) : [];
-  const firstLift = bestLiftSeries[0] ? Number(bestLiftSeries[0].value) : null;
-  const latestLift = bestLiftSeries.at(-1) ? Number(bestLiftSeries.at(-1)?.value) : null;
-  const strengthProgressPct = bestLiftPoint?.unit === "pct"
-    ? latestLift
-    : firstLift !== null && latestLift !== null && firstLift !== 0
-      ? (latestLift / firstLift - 1) * 100
-      : null;
   let streak = 0;
   for (let offset = 0; offset < 56 && checkinDates.has(shiftDate(today, -offset)); offset += 1) streak += 1;
-  const { data: latestCard } = summary.is_me
-    ? await supabase.from("weekly_cards").select("bullets, acknowledged_at").order("created_at", { ascending: false }).limit(1).maybeSingle()
-    : { data: null };
-  const firstBullet = latestCard?.acknowledged_at && Array.isArray(latestCard.bullets) && latestCard.bullets[0] && typeof latestCard.bullets[0] === "object" && "text" in latestCard.bullets[0]
-    ? String((latestCard.bullets[0] as { text: unknown }).text)
-    : null;
-
   return (
     <section className="py-6">
       <div className="flex items-start justify-between gap-4">
@@ -108,11 +97,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
             <p className="truncate text-sm text-muted">@{summary.username}</p>
           </div>
         </div>
-        {summary.is_me && (
-          <Link className="min-h-11 shrink-0 rounded-xl border border-border px-4 py-2 text-sm font-medium text-secondary hover:border-secondary hover:text-primary" href="/settings">
-            Edit profile
-          </Link>
-        )}
+        {summary.is_me && <Link className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-secondary hover:bg-surface hover:text-primary" href="/settings" aria-label="Settings"><Settings size={22} aria-hidden="true" /></Link>}
         {!summary.is_me && summary.their_follow_status === "pending" && (
           <div className="flex gap-2"><ApproveRequestForm followerId={summary.id} /><DeclineForm followerId={summary.id} /></div>
         )}
@@ -132,17 +117,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
         <Card className="rounded-xl px-2 py-4"><strong className="flex items-center justify-center gap-1 text-lg text-primary">{summary.can_view_progress ? streak : "—"}<Flame className={summary.can_view_progress ? "streak-flame text-warning" : "text-muted"} data-testid="streak-flame" size={16} aria-hidden="true" /></strong><span className="text-[11px] text-muted">streak</span></Card>
       </div>
 
-      {summary.can_view_progress && (
-        <div className="mt-6 grid grid-cols-3 gap-2">
-          <div className="min-w-0 rounded-2xl border border-border bg-surface p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Best PR</p><p className="mt-2 truncate text-lg font-semibold text-accent">{bestLift !== null && summary.kg_hidden ? <CountUpNumber value={latestLift ?? bestLift} decimals={1} suffix="%" /> : bestLift !== null ? <CountUpNumber value={bestLift} decimals={1} suffix=" kg" /> : "—"}</p>{strengthProgressPct !== null && <span data-testid="since-start-badge" className="mt-2 inline-flex max-w-full rounded-full bg-surface-2 px-2 py-1 text-[10px] font-bold text-primary"><CountUpNumber value={Math.abs(strengthProgressPct)} decimals={1} prefix={strengthProgressPct >= 0 ? "↑" : "↓"} suffix="% since start" /></span>}<p className="mt-1 truncate text-[11px] text-muted">{bestLiftName}</p></div>
-          <div className="min-w-0 rounded-2xl border border-border bg-surface p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-muted">Check-ins</p><p className="mt-2 text-lg font-semibold text-primary"><CountUpNumber value={checkinDates.size} /> <span className="text-sm text-muted">/56</span></p><p className="mt-1 text-[11px] text-muted">days showing up</p></div>
-          <div className="min-w-0 rounded-2xl border border-border bg-surface p-4"><p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted">Streak <Flame className="streak-flame text-warning" data-testid="streak-flame" size={13} aria-hidden="true" /></p><p className="mt-2 text-lg font-semibold text-primary"><CountUpNumber value={streak} /> <span className="text-sm text-muted">d</span></p><p className="mt-1 text-[11px] text-muted">current run</p></div>
-        </div>
-      )}
-
       {summary.kg_hidden && <span className="mt-6 inline-flex rounded-full border border-border bg-surface-2 px-4 py-1 text-xs font-medium text-secondary">Kg hidden</span>}
 
-      {summary.can_view_progress && (
+      <nav className="mt-8 flex border-b border-border" aria-label="Profile content">
+        <ProfileTabLink href={`/u/${summary.username}`} active={activeTab === "posts"}>Posts</ProfileTabLink>
+        <ProfileTabLink href={`/u/${summary.username}?tab=checkins`} active={activeTab === "checkins"}>Check-ins</ProfileTabLink>
+        <ProfileTabLink href={`/u/${summary.username}?tab=prs`} active={activeTab === "prs"}>PRs</ProfileTabLink>
+      </nav>
+
+      {summary.can_view_progress && activeTab === "checkins" && (
         <section className="mt-6 rounded-2xl border border-border bg-surface p-4" aria-labelledby="checkin-streak-heading">
           <div className="flex items-center justify-between gap-4">
             <h2 id="checkin-streak-heading" className="text-sm font-semibold text-primary">Last 8 weeks</h2>
@@ -171,19 +154,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
         </div>
       )}
 
-      {summary.is_me && (
-        <Link className="mt-6 block rounded-2xl border border-border bg-surface p-4 hover:border-secondary" href="/insights">
-          <p className="text-sm font-semibold text-primary">{latestCard ? "Your weekly card" : "Weekly insights"}</p>
-          <p className="mt-2 text-sm text-secondary">{firstBullet ?? "Generate a five-bullet read on your recent training."}</p>
-        </Link>
-      )}
-
-      <section id="progress" className="mt-8 border-t border-border pt-6" aria-labelledby="progress-heading">
-        <h2 id="progress-heading" className="text-xl font-semibold text-primary">Progress</h2>
-        <ProgressSection summary={summary} />
-      </section>
+      {activeTab === "posts" && <section className="divide-y divide-border" aria-label="Posts">{(profilePosts ?? []).length === 0 ? <p className="py-8 text-center text-sm text-muted">No visible posts yet.</p> : (profilePosts ?? []).map((post) => <Link className="flex min-h-20 items-center gap-3 py-4" href={`/p/${post.id}`} key={post.id}><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-accent"><Trophy size={18} aria-hidden="true" /></span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-primary">{post.text || post.caption || post.kind.replace("_", " ")}</span><span className="mt-1 block text-xs capitalize text-muted">{post.created_at.slice(0, 10)} · {post.visibility}</span></span></Link>)}</section>}
+      {activeTab === "checkins" && !summary.can_view_progress && <p className="py-8 text-center text-sm text-muted">Check-ins are private.</p>}
+      {activeTab === "prs" && <div className="mt-6">{summary.can_view_progress ? <PRList data={progressSeries} /> : <p className="py-8 text-center text-sm text-muted">Personal records are private.</p>}</div>}
     </section>
   );
+}
+
+function ProfileTabLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return <Link className={`relative inline-flex min-h-11 items-center px-4 text-sm font-semibold transition-colors after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full ${active ? "text-primary after:bg-accent" : "text-muted after:bg-transparent hover:text-primary"}`} href={href} aria-current={active ? "page" : undefined}>{children}</Link>;
 }
 
 function shiftDate(date: string, days: number) {

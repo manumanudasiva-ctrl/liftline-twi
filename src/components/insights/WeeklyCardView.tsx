@@ -4,13 +4,19 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
+import { Lightbulb, Pause, Trophy } from "lucide-react";
 import { ackCard, type AckCardState } from "@/app/(app)/insights/actions";
 import type { WeeklyCardViewModel } from "@/lib/ai/types";
 import { formatMadridDateTime } from "@/lib/dates";
 import Button from "@/components/ui/Button";
 
 const initialState: AckCardState = { ok: false };
-const icons = { win: "🏆", stall: "⏸", suggestion: "💡" } as const;
+
+function BulletIcon({ kind }: { kind: "win" | "stall" | "suggestion" }) {
+  if (kind === "win") return <Trophy size={17} aria-hidden="true" />;
+  if (kind === "stall") return <Pause size={17} aria-hidden="true" />;
+  return <Lightbulb size={17} aria-hidden="true" />;
+}
 
 export default function WeeklyCardView({ card }: { card: WeeklyCardViewModel }) {
   const [state, action, pending] = useActionState(ackCard, initialState);
@@ -36,7 +42,7 @@ export default function WeeklyCardView({ card }: { card: WeeklyCardViewModel }) 
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Coach</p>
           </div>
           <div className={`relative space-y-4 ${visible ? "" : "blur-sm"}`} aria-hidden={!visible}>
-            {card.bullets.map((bullet, index) => <div className="coach-bullet flex gap-3" style={{ "--bullet-delay": `${index * 100}ms` } as CSSProperties} key={`${bullet.kind}-${index}`}><span aria-hidden="true">{icons[bullet.kind]}</span><p className="min-w-0 text-sm leading-6 text-primary">{bullet.text}</p></div>)}
+            {card.bullets.map((bullet, index) => <div className="coach-bullet flex gap-3" style={{ "--bullet-delay": `${index * 100}ms` } as CSSProperties} key={`${bullet.kind}-${index}`}><span className="mt-1 shrink-0 text-accent"><BulletIcon kind={bullet.kind} /></span><p className="min-w-0 text-sm leading-6 text-primary">{bullet.text}</p></div>)}
           </div>
         </div>
       </div>

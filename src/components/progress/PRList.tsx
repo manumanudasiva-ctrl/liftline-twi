@@ -1,3 +1,4 @@
+import { Trophy } from "lucide-react";
 import { formatProgressValue, type ProgressPoint } from "@/components/progress/types";
 
 export default function PRList({ data }: { data: ProgressPoint[] }) {
@@ -24,7 +25,7 @@ export default function PRList({ data }: { data: ProgressPoint[] }) {
         {records.map((record) => (
           <div className="flex items-center justify-between gap-4 px-4 py-4" key={record.exercise_id ?? record.exercise_name}>
             <div className="flex min-w-0 items-center gap-4">
-              <span aria-hidden="true" className="text-lg">🏆</span>
+              <Trophy className="shrink-0 text-accent" size={18} aria-hidden="true" />
               <span className="truncate text-sm font-medium text-primary">{record.exercise_name}</span>
             </div>
             <span className="shrink-0 text-sm font-semibold text-lifting">{formatProgressValue(record.value, record.unit)}</span>

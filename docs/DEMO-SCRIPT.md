@@ -5,14 +5,14 @@ Use a 390px mobile viewport. The demo accounts use the password **the SEED_PASSW
 | # | Time | Screen | Point made |
 |---|---:|---|---|
 | 1 | 0:00–0:20 | Title card, then a one-line problem quote from interviews | No good way to track and share progress |
-| 2 | 0:20–0:45 | Launch from the home-screen icon (PWA) → `/u/maya`: goal chip, strength chart (switch Bench → Squat), bodyweight trend, PR list | Profile is the progress |
-| 3 | 0:45–1:05 | `/log`: Bench 3×5 @ 70 → “New PR” toast → profile chart updates | Fast logging, auto-PR |
-| 4 | 1:05–1:25 | `/checkin`: camera or gallery photo → “Same-day check-in · Thu 15 Oct” | Honest, same-day training evidence |
+| 2 | 0:20–0:45 | Launch from the home-screen icon (PWA) → Home: check-in strip, streak, then progress posts | One social home, without creation clutter |
+| 3 | 0:45–1:05 | Centre **＋** → Log workout: Bench 3×5 @ 70 → “New PR” → “Share this PR” | One creation point, fast logging, auto-PR |
+| 4 | 1:05–1:25 | Centre **＋** → Check in: camera or gallery photo → same-day confirmation | Honest, same-day training evidence |
 | 5 | 1:25–2:05 | `/feed`: Leo’s card shows **% not kg** → open Dan’s stalled bench post → add a **Form tip** comment | Structured feedback, no likes |
-| 6 | 2:05–2:25 | `/people`: approve Nora’s request; settings showing private-by-default + hide-kg toggle | Privacy by default |
-| 7 | 2:25–2:45 | `/compare`: ×BW ratios, Leo’s kg “hidden”, “Not a leaderboard” header | Friend PR comparison |
-| 8 | 2:45–3:15 | `/insights`: Generate → disclaimer gate → five bullets → `/ai-log` showing the logged prompt in Madrid time | AI with disclosure |
-| 9 | 3:15–3:30 | Sign in as Ghost and open `/u/maya`; show the locked profile. Close with the roadmap: comment copilot and onboarding mapper | Trust plus next steps |
+| 6 | 2:05–2:25 | Bell → Activity → Nora’s request; open People to approve; Profile gear → privacy settings | Requests are visible; privacy stays explicit |
+| 7 | 2:25–2:45 | Progress → Circle: ×BW ratios, Leo’s kg “hidden” | Friend PR comparison, not a leaderboard |
+| 8 | 2:45–3:15 | Progress → Insights: Generate → disclaimer gate → five bullets → `/ai-log` | AI with disclosure |
+| 9 | 3:15–3:30 | Profile: check-in calendar and Posts / Check-ins / PRs. Sign in as Ghost and open `/u/maya` to show the locked profile | Trust plus a focused personal home |
 
 ## Logins
 
