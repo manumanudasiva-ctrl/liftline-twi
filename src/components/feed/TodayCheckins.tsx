@@ -5,7 +5,7 @@ import type { Database } from "@/lib/types/db";
 
 type TodayCheckin = Database["public"]["Functions"]["get_today_checkins"]["Returns"][number];
 
-export default function TodayCheckins({ checkins, urls, streak }: { checkins: TodayCheckin[]; urls: Record<string, string>; streak: number }) {
+export default function TodayCheckins({ checkins, urls, streak, todayState }: { checkins: TodayCheckin[]; urls: Record<string, string>; streak: number; todayState: "done" | "open" }) {
   const mine = checkins.find((checkin) => checkin.is_me);
   const friends = checkins.filter((checkin) => !checkin.is_me);
 
@@ -35,7 +35,7 @@ export default function TodayCheckins({ checkins, urls, streak }: { checkins: To
       </div>
       <div className="mt-3 flex min-h-12 items-center gap-3 rounded-2xl border border-border bg-surface px-4">
         <Flame className="shrink-0 text-warning" size={19} aria-hidden="true" />
-        <p className="text-sm text-secondary"><strong className="text-primary">{streak} day streak</strong><span> · today&apos;s check-in is still open</span></p>
+        <p className="text-sm text-secondary"><strong className="text-primary">{streak} day streak</strong><span> · {todayState === "done" ? "today counts" : "today’s check-in is still open"}</span></p>
       </div>
     </section>
   );

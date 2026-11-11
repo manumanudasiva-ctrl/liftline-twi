@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { todayMadrid } from "@/lib/dates";
 import { planIdSchema, planItemSchema, planSchema, type PlanItemInput } from "@/lib/plans";
+import { shiftDate } from "@/lib/streak";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/types/db";
 
@@ -15,6 +16,10 @@ const checkSchema = z.object({
   item_id: itemIdSchema,
   completed: z.enum(["true", "false"]).transform((value) => value === "true"),
 });
+const restDaysSchema = z.array(z.coerce.number().int().min(0).max(6)).max(3, "Choose up to 3 rest days.").refine(
+  (days) => new Set(days).size === days.length,
+  "Choose each rest day only once.",
+);
 
 function firstError(error: z.ZodError): PlanActionState {
   return { ok: false, error: error.issues[0]?.message ?? "Check the form and try again." };
@@ -89,6 +94,25 @@ function itemMutation(values: PlanItemInput): Omit<Database["public"]["Tables"][
 
 function revalidatePlanner() {
   revalidatePath("/plan");
+}
+
+export async function saveRestDays(_state: PlanActionState, formData: FormData): Promise<PlanActionState> {
+  const parsed = restDaysSchema.safeParse(formData.getAll("rest_days"));
+  if (!parsed.success) return firstError(parsed.error);
+
+  const { supabase, user } = await currentUser();
+  if (!user) return { ok: false, error: "Your session has expired. Sign in again." };
+
+  const effectiveFrom = shiftDate(todayMadrid(), 1);
+  const { error } = await supabase.from("rest_day_schedules").upsert({
+    user_id: user.id,
+    effective_from: effectiveFrom,
+    weekdays: parsed.data,
+  }, { onConflict: "user_id,effective_from" }).select("id").single();
+
+  if (error) return { ok: false, error: "Could not save your rest days. Try again." };
+  revalidatePlanner();
+  return { ok: true, submitId: crypto.randomUUID() };
 }
 
 export async function createPlan(_state: PlanActionState, formData: FormData): Promise<PlanActionState> {

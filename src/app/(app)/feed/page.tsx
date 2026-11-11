@@ -13,7 +13,7 @@ export default async function FeedPage() {
   const [{ data: posts, error }, { data: todayCheckins }, { data: streak }] = await Promise.all([
     supabase.rpc("get_feed", { p_before: new Date().toISOString(), p_limit: 20 }),
     supabase.rpc("get_today_checkins"),
-    supabase.rpc("get_my_checkin_streak"),
+    supabase.rpc("get_checkin_streak"),
   ]);
   const feedPosts = ((posts ?? []) as FeedPost[]).filter((post) => post.kind !== "checkin");
   const checkinsToday = (todayCheckins ?? []) as Database["public"]["Functions"]["get_today_checkins"]["Returns"];
@@ -37,7 +37,7 @@ export default async function FeedPage() {
         </div>
       </header>
 
-      <TodayCheckins checkins={checkinsToday} urls={todayCheckinUrls} streak={streak ?? 0} />
+      <TodayCheckins checkins={checkinsToday} urls={todayCheckinUrls} streak={streak?.[0]?.streak ?? 0} todayState={streak?.[0]?.today_state ?? "open"} />
 
       {error ? (
         <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">Could not load your feed. Try again.</p>

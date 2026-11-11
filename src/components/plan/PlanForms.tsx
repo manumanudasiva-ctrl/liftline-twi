@@ -7,6 +7,7 @@ import {
   deletePlan,
   deletePlanItem,
   reorderPlanItem,
+  saveRestDays,
   setPlanItemCheck,
   updatePlan,
   updatePlanItem,
@@ -54,6 +55,46 @@ function WeekdayPicker({ defaultValue = [] }: { defaultValue?: number[] }) {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+export function RestDayPickerForm({ defaultValue = [], effectiveFrom }: { defaultValue?: number[]; effectiveFrom: string }) {
+  const [state, action, pending] = useActionState(saveRestDays, initialState);
+  const [selected, setSelected] = useState(defaultValue);
+
+  return (
+    <form action={action} className="mt-4 border-t border-border pt-4">
+      <fieldset aria-describedby="rest-day-note">
+        <legend className="flex w-full items-center justify-between gap-3 text-sm font-semibold text-primary">Planned rest days <span className="text-xs font-normal tabular-nums text-muted">{selected.length}/3</span></legend>
+        <div className="mt-3 grid grid-cols-7 gap-1.5">
+          {weekdayOptions.map((day) => {
+            const checked = selected.includes(day.value);
+            return (
+              <label className="relative flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-surface-2 text-sm font-medium text-secondary has-[:checked]:border-calisthenics/60 has-[:checked]:bg-calisthenics/10 has-[:checked]:text-calisthenics has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40" key={day.value} title={day.label}>
+                <input
+                  className="sr-only"
+                  type="checkbox"
+                  name="rest_days"
+                  value={day.value}
+                  checked={checked}
+                  disabled={!checked && selected.length >= 3}
+                  onChange={(event) => setSelected((current) => event.target.checked
+                    ? [...current, day.value]
+                    : current.filter((value) => value !== day.value))}
+                />
+                <span aria-hidden="true">{day.short}</span>
+                <span className="sr-only">{day.label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <p className="mt-3 text-xs leading-5 text-muted" id="rest-day-note">Changes start tomorrow, {effectiveFrom}. Past streak days never change.</p>
+      <div className="mt-3 flex items-center gap-3">
+        <Button size="sm" type="submit" disabled={pending}>{pending ? "Saving…" : "Save rest days"}</Button>
+        <ActionMessage state={state} />
+      </div>
+    </form>
   );
 }
 
