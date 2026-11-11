@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { todayMadrid } from "@/lib/dates";
 import { isPrEligible, trainingLogSchema } from "@/lib/log-categories";
+import { choosePostVisibility, type ProofVisibility } from "@/lib/proof-visibility";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/types/db";
 
@@ -68,20 +69,20 @@ async function resolveProof(
   supabase: SupabaseClient,
   userId: string,
   input: z.infer<typeof proofSchema>,
-): Promise<{ id: string | null; newPhotoPath: string | null; error?: string }> {
+): Promise<{ id: string | null; newPhotoPath: string | null; visibility: ProofVisibility | null; error?: string }> {
   if (input.checkinId) {
     const { data, error } = await supabase
       .from("checkins")
-      .select("id")
+      .select("id, visibility")
       .eq("id", input.checkinId)
       .eq("user_id", userId)
       .eq("checkin_date", todayMadrid())
       .maybeSingle();
-    if (error || !data) return { id: null, newPhotoPath: null, error: "Today’s proof could not be found. Refresh and try again." };
-    return { id: data.id, newPhotoPath: null };
+    if (error || !data) return { id: null, newPhotoPath: null, visibility: null, error: "Today’s proof could not be found. Refresh and try again." };
+    return { id: data.id, newPhotoPath: null, visibility: data.visibility };
   }
 
-  if (!input.photoPath) return { id: null, newPhotoPath: null };
+  if (!input.photoPath) return { id: null, newPhotoPath: null, visibility: null };
 
   const { data, error } = await supabase
     .from("checkins")
@@ -93,10 +94,21 @@ async function resolveProof(
     return {
       id: null,
       newPhotoPath: null,
+      visibility: null,
       error: error?.code === "23505" ? "You already have proof for today. Refresh to use it." : "Could not save that proof. Try again.",
     };
   }
-  return { id: data.id, newPhotoPath: input.photoPath };
+  return { id: data.id, newPhotoPath: input.photoPath, visibility: input.visibility };
+}
+
+async function postVisibility(supabase: SupabaseClient, userId: string, proofVisibility: ProofVisibility | null) {
+  if (proofVisibility) return choosePostVisibility(proofVisibility, null);
+  const { data } = await supabase
+    .from("profile_settings")
+    .select("default_visibility")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return choosePostVisibility(null, data?.default_visibility);
 }
 
 async function removeNewProof(supabase: SupabaseClient, userId: string, checkinId: string | null, photoPath: string | null) {
@@ -162,6 +174,7 @@ export async function createTrainingLog(_previousState: LogActionState, formData
 
   const proof = await resolveProof(supabase, user.id, parsedProof.data);
   if (proof.error) return { ok: false, error: proof.error };
+  const visibility = await postVisibility(supabase, user.id, proof.visibility);
 
   const insert: Database["public"]["Tables"]["lift_logs"]["Insert"] = values.category === "weightlifting"
     ? {
@@ -215,7 +228,7 @@ export async function createTrainingLog(_previousState: LogActionState, formData
     kind: isPR ? "pr" : "lift",
     lift_log_id: lift.id,
     caption: values.caption,
-    visibility: values.visibility,
+    visibility,
   });
 
   if (postError) {
@@ -255,10 +268,11 @@ export async function upsertBodyLog(_previousState: LogActionState, formData: Fo
   const values = parsed.data;
   const proof = await resolveProof(supabase, user.id, parsedProof.data);
   if (proof.error) return { ok: false, error: proof.error };
+  const visibility = await postVisibility(supabase, user.id, proof.visibility);
   const bodyValues: Database["public"]["Tables"]["body_logs"]["Insert"] = {
     logged_on: values.logged_on,
     weight_kg: values.weight_kg,
-    ...(proof.id ? { checkin_id: proof.id } : {}),
+    checkin_id: proof.id,
   };
   const { data: bodyLog, error: bodyError } = await supabase
     .from("body_logs")
@@ -288,7 +302,7 @@ export async function upsertBodyLog(_previousState: LogActionState, formData: Fo
     ? (
         await supabase
           .from("posts")
-          .update({ caption: values.caption, visibility: values.visibility })
+          .update({ caption: values.caption, visibility })
           .eq("id", existingPost.id)
       ).error
     : (
@@ -296,7 +310,7 @@ export async function upsertBodyLog(_previousState: LogActionState, formData: Fo
           kind: "bodyweight",
           body_log_id: bodyLog.id,
           caption: values.caption,
-          visibility: values.visibility,
+          visibility,
         })
       ).error;
 

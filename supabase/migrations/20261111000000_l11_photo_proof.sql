@@ -229,6 +229,7 @@ language sql stable security definer set search_path = public as $$
   where c.user_id = p_user_id
     and c.checkin_date between p_start and p_end
     and public.can_view_progress(p_user_id)
+    and (c.visibility::text <> 'private' or c.user_id = auth.uid())
   order by c.checkin_date;
 $$;
 

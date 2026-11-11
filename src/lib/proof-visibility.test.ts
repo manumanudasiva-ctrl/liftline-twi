@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canViewProof } from "./proof-visibility";
+import { canViewProof, choosePostVisibility } from "./proof-visibility";
 
 const ownerId = "owner";
 const viewerId = "viewer";
@@ -27,4 +27,11 @@ test("keeps private proofs owner-only", () => {
 test("never authorizes an anonymous viewer", () => {
   assert.equal(canViewProof(null, ownerId, "public", false), false);
   assert.equal(canViewProof(null, ownerId, "followers", true), false);
+});
+
+test("uses proof visibility for its post and otherwise falls back to the server-side default", () => {
+  assert.equal(choosePostVisibility("public", "private"), "public");
+  assert.equal(choosePostVisibility("followers", "private"), "followers");
+  assert.equal(choosePostVisibility(null, "followers"), "followers");
+  assert.equal(choosePostVisibility(null, null), "private");
 });

@@ -187,7 +187,7 @@ export default function LogForms({ activeCategory, showBodyweight, exercises, ex
         </div>
       ) : (
         <>
-          <ProofSummary previewUrl={proofPreviewUrl} visibility={visibility} onChange={() => {
+          <ProofSummary previewUrl={proofPreviewUrl} visibility={visibility} usesDefaultVisibility={!proof} onChange={() => {
             setProof(null);
             setProofStepComplete(false);
             setProofUploadError(null);
@@ -236,14 +236,14 @@ function ProofFields({ checkinId, visibility, proofPathRef }: { checkinId?: stri
   );
 }
 
-function ProofSummary({ previewUrl, visibility, onChange }: { previewUrl: string | null; visibility: string; onChange: () => void }) {
+function ProofSummary({ previewUrl, visibility, usesDefaultVisibility, onChange }: { previewUrl: string | null; visibility: string; usesDefaultVisibility: boolean; onChange: () => void }) {
   const label = visibility === "public" ? "Public" : visibility === "followers" ? "Followers" : "Private";
   return (
     <div className="mt-6 flex items-center gap-4 rounded-2xl border border-border bg-surface px-4 py-4">
       {previewUrl ? <img className="h-16 w-16 shrink-0 rounded-xl object-cover" src={previewUrl} alt="Selected workout proof" /> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-border text-xs text-muted">No photo</div>}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-primary">{previewUrl ? "Proof ready" : "Proof skipped"}</p>
-        <p className="mt-1 text-xs text-muted">{label}</p>
+        <p className="mt-1 text-xs text-muted">{usesDefaultVisibility ? "Post visibility: account default" : label}</p>
       </div>
       <Button variant="secondary" type="button" onClick={onChange}>Change</Button>
     </div>
