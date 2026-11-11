@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Flame, Settings, Trophy } from "lucide-react";
+import { Flame, Settings, Snowflake, Trophy } from "lucide-react";
 import { ApproveRequestForm, DeclineForm, FollowButton } from "@/components/people/PeopleActions";
 import PRList from "@/components/progress/PRList";
 import { createClient } from "@/lib/supabase/server";
 import { todayMadrid } from "@/lib/dates";
+import { shiftDate } from "@/lib/streak";
 import type { Database } from "@/lib/types/db";
 import Avatar from "@/components/Avatar";
 import Card from "@/components/ui/Card";
@@ -57,16 +58,21 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
   const today = todayMadrid();
   const firstDay = shiftDate(today, -55);
   const { data: checkinRows } = summary.can_view_progress
-    ? await supabase.rpc("get_checkin_dates", { p_user_id: summary.id, p_start: firstDay, p_end: today })
+    ? await supabase.rpc("get_checkin_dates", { p_user_id: summary.id, p_start: firstDay, p_end: today, p_include_rest: true })
     : { data: [] };
   const { data: headlineSeries } = summary.can_view_progress
     ? await supabase.rpc("get_progress_series", { p_user_id: summary.id })
+    : { data: [] };
+  const { data: streakRows } = summary.can_view_progress
+    ? await supabase.rpc("get_checkin_streak", { p_user_id: summary.id })
     : { data: [] };
   const { data: profile } = await supabase.from("profiles").select("avatar_url").eq("id", summary.id).maybeSingle();
   const { data: profilePosts } = activeTab === "posts"
     ? await supabase.from("posts").select("id, kind, text, caption, visibility, created_at").eq("user_id", summary.id).order("created_at", { ascending: false }).limit(20)
     : { data: [] };
-  const checkinDates = new Set((checkinRows ?? []).map((row: { checkin_date: string }) => row.checkin_date));
+  const checkinDateRows = (checkinRows ?? []) as Database["public"]["Functions"]["get_checkin_dates"]["Returns"];
+  const checkinStates = new Map(checkinDateRows.map((row) => [row.checkin_date, row.state]));
+  const checkinDates = new Set(checkinDateRows.filter((row) => row.state === "done").map((row) => row.checkin_date));
   const progressSeries = (headlineSeries ?? []) as Database["public"]["Functions"]["get_progress_series"]["Returns"];
   const liftPoints = progressSeries.filter((point) => point.series === "lift");
   const prDays = new Set<string>();
@@ -80,8 +86,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
       bestByExercise.set(point.exercise_id, value);
     }
   }
-  let streak = 0;
-  for (let offset = 0; offset < 56 && checkinDates.has(shiftDate(today, -offset)); offset += 1) streak += 1;
+  const streak = streakRows?.[0]?.streak ?? 0;
   return (
     <section className="py-6">
       <div className="flex items-start justify-between gap-4">
@@ -136,9 +141,12 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
               const date = new Date(`${firstDay}T12:00:00Z`);
               date.setUTCDate(date.getUTCDate() + index);
               const dateValue = date.toISOString().slice(0, 10);
-              const hasCheckin = checkinDates.has(dateValue);
+              const state = checkinStates.get(dateValue);
+              const hasCheckin = state === "done";
+              const isRest = state === "rest";
               const isHighlightDay = dateValue === today || prDays.has(dateValue);
-              return <span className={`aspect-square w-full rounded-sm border ${hasCheckin ? isHighlightDay ? "border-accent bg-accent" : "border-accent/60 bg-accent/40" : "border-dashed border-secondary/30 bg-surface"}`} key={dateValue} title={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} aria-label={`${dateValue}: ${hasCheckin ? "checked in" : "no check-in"}`} />;
+              const description = hasCheckin ? "checked in" : isRest ? "frozen rest day" : "no check-in";
+              return <span className={`flex aspect-square w-full items-center justify-center rounded-sm border ${hasCheckin ? isHighlightDay ? "border-accent bg-accent" : "border-accent/60 bg-accent/40" : isRest ? "border-calisthenics/60 bg-calisthenics/10 text-calisthenics" : "border-dashed border-secondary/30 bg-surface"}`} key={dateValue} title={`${dateValue}: ${description}`} aria-label={`${dateValue}: ${description}`}>{isRest && <Snowflake size={12} aria-hidden="true" />}</span>;
             })}
           </div>
         </section>
@@ -163,10 +171,4 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
 
 function ProfileTabLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return <Link className={`relative inline-flex min-h-11 items-center px-4 text-sm font-semibold transition-colors after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full ${active ? "text-primary after:bg-accent" : "text-muted after:bg-transparent hover:text-primary"}`} href={href} aria-current={active ? "page" : undefined}>{children}</Link>;
-}
-
-function shiftDate(date: string, days: number) {
-  const shifted = new Date(`${date}T12:00:00Z`);
-  shifted.setUTCDate(shifted.getUTCDate() + days);
-  return shifted.toISOString().slice(0, 10);
 }

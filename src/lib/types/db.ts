@@ -273,6 +273,27 @@ export type Database = {
         },
         { checkin_date?: string; photo_path?: string; visibility?: Visibility }
       >;
+      rest_day_schedules: Table<
+        {
+          id: string;
+          user_id: string;
+          weekdays: number[];
+          effective_from: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          user_id?: string;
+          weekdays?: number[];
+          effective_from?: string;
+          created_at?: string;
+        },
+        {
+          user_id?: string;
+          weekdays?: number[];
+          effective_from?: string;
+        }
+      >;
       posts: Table<
         {
           id: string;
@@ -435,8 +456,19 @@ export type Database = {
       can_view_checkin: { Args: { p_checkin_id: string }; Returns: boolean };
       can_view_progress: { Args: { p_owner: string }; Returns: boolean };
       get_checkin_dates: {
-        Args: { p_user_id: string; p_start: string; p_end: string };
-        Returns: Array<{ checkin_date: string }>;
+        Args: { p_user_id: string; p_start: string; p_end: string; p_include_rest: boolean };
+        Returns: Array<{ checkin_date: string; state: "done" | "rest" }>;
+      };
+      get_checkin_streak: {
+        Args: { p_user_id?: string };
+        Returns: Array<{ streak: number; frozen_days: number; today_state: "done" | "open" }>;
+      };
+      get_streak_week: {
+        Args: { p_user_id?: string };
+        Returns: Array<{
+          day: string;
+          state: "done" | "rest" | "open" | "miss" | "future";
+        }>;
       };
       get_feed: {
         Args: { p_before?: string; p_limit?: number; p_post_id?: string };

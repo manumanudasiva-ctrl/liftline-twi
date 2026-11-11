@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, Check, ChevronRight, Plus } from "lucide-react";
+import { CalendarDays, Check, ChevronRight, CircleDashed, Minus, Plus, Snowflake, X } from "lucide-react";
 import {
   AddPlanItemForm,
   CreatePlanForm,
@@ -10,6 +10,7 @@ import {
   EditPlanItemForm,
   PlanItemCheckbox,
   ReorderPlanItemForm,
+  RestDayPickerForm,
   type PlannerExercise,
   type PlannerItem,
 } from "@/components/plan/PlanForms";
@@ -18,12 +19,30 @@ import { buttonStyles } from "@/components/ui/Button";
 import { todayMadrid } from "@/lib/dates";
 import { getCategoryDetails } from "@/lib/log-categories";
 import { completionProgress, formatPlanTargets, formatPlanWeekdays, madridWeekday, plansForWeekday } from "@/lib/plans";
+import { shiftDate, type StreakDayState } from "@/lib/streak";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/types/db";
 
 type PlanPageProps = { searchParams: Promise<{ plan?: string | string[] | undefined }> };
 type PlanRow = Database["public"]["Tables"]["plans"]["Row"];
 type PlanItemRow = Database["public"]["Tables"]["plan_items"]["Row"];
+type StreakWeekRow = Database["public"]["Functions"]["get_streak_week"]["Returns"][number];
+
+const weekStateStyles: Record<StreakDayState, string> = {
+  done: "border-accent/60 bg-accent/10 text-accent",
+  rest: "border-calisthenics/60 bg-calisthenics/10 text-calisthenics",
+  open: "border-warning/60 bg-warning/10 text-warning",
+  miss: "border-border bg-surface-2 text-muted",
+  future: "border-border bg-surface text-muted",
+};
+
+function WeekStateIcon({ state }: { state: StreakDayState }) {
+  if (state === "done") return <Check size={16} aria-hidden="true" />;
+  if (state === "rest") return <Snowflake size={16} aria-hidden="true" />;
+  if (state === "open") return <CircleDashed size={16} aria-hidden="true" />;
+  if (state === "miss") return <X size={16} aria-hidden="true" />;
+  return <Minus size={16} aria-hidden="true" />;
+}
 
 function logHref(item: PlanItemRow, exerciseName?: string) {
   const params = new URLSearchParams({ category: item.category });
@@ -42,15 +61,19 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
   const params = await searchParams;
   const requestedPlan = Array.isArray(params.plan) ? params.plan[0] : params.plan;
   const today = todayMadrid();
+  const effectiveFrom = shiftDate(today, 1);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [plansResult, itemsResult, checksResult, exercisesResult] = await Promise.all([
+  const [plansResult, itemsResult, checksResult, exercisesResult, streakResult, weekResult, restScheduleResult] = await Promise.all([
     supabase.from("plans").select("id, user_id, name, weekdays, created_at, updated_at").eq("user_id", user.id).order("created_at"),
     supabase.from("plan_items").select("id, plan_id, user_id, position, category, exercise_id, activity_name, target_sets, target_reps, target_weight_kg, target_minutes, target_distance_km, created_at, updated_at").eq("user_id", user.id).order("position").order("created_at"),
     supabase.from("plan_item_checks").select("plan_item_id").eq("user_id", user.id).eq("completed_on", today),
     supabase.from("exercises").select("id, name").order("id"),
+    supabase.rpc("get_checkin_streak"),
+    supabase.rpc("get_streak_week"),
+    supabase.from("rest_day_schedules").select("weekdays, effective_from").eq("user_id", user.id).lte("effective_from", effectiveFrom).order("effective_from", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   const plans = (plansResult.data ?? []) as PlanRow[];
@@ -62,6 +85,10 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
   const scheduledPlans = plansForWeekday(plans, madridWeekday(today));
   const todayPlans = chosenPlan ? [chosenPlan] : scheduledPlans;
   const loadError = plansResult.error || itemsResult.error || checksResult.error || exercisesResult.error;
+  const streakLoadError = streakResult.error || weekResult.error || restScheduleResult.error;
+  const streak = streakResult.data?.[0];
+  const streakWeek = (weekResult.data ?? []) as StreakWeekRow[];
+  const restDays = restScheduleResult.data?.weekdays ?? [];
 
   return (
     <section className="py-6">
@@ -71,11 +98,37 @@ export default async function PlanPage({ searchParams }: PlanPageProps) {
         <p className="mt-4 text-secondary">Build private templates, then check off each item as you train.</p>
       </div>
 
-      <section className="mb-6 rounded-2xl border border-dashed border-border bg-surface px-4 py-4" aria-labelledby="streak-week-heading">
-        <div className="flex items-start gap-3">
+      <section className="mb-6 rounded-2xl border border-border bg-surface px-4 py-4" aria-labelledby="streak-week-heading">
+        <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-accent"><CalendarDays size={20} aria-hidden="true" /></span>
-          <div><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold text-primary" id="streak-week-heading">Streak week</h2><span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Later update</span></div><p className="mt-2 text-sm leading-6 text-muted">The check-in week strip will appear here when rest-day streak data is available. No days are inferred from your plans.</p></div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold text-primary" id="streak-week-heading">Streak week</h2>
+            <p className="mt-0.5 text-sm text-muted">{streak ? `${streak.streak} check-in${streak.streak === 1 ? "" : "s"} · ${streak.frozen_days} frozen` : "Monday to Sunday"}</p>
+          </div>
         </div>
+
+        {streakLoadError ? (
+          <p className="mt-4 rounded-xl border border-warning bg-surface-2 px-3 py-3 text-sm text-warning" role="alert">Could not load streak settings. The L16 migration may still need to be applied.</p>
+        ) : (
+          <>
+            <div className="mt-4 grid grid-cols-7 gap-1.5" aria-label="This week's check-in streak">
+              {streakWeek.map((entry, index) => {
+                const state = entry.state as StreakDayState;
+                const label = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][index];
+                return (
+                  <div className="min-w-0 text-center" key={entry.day}>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{label.slice(0, 1)}</span>
+                    <span className={`mx-auto mt-1 flex aspect-square w-full max-w-10 items-center justify-center rounded-xl border ${weekStateStyles[state]}`} title={`${label}: ${state}`} aria-label={`${label}: ${state}`}>
+                      <WeekStateIcon state={state} />
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-xs leading-5 text-muted"><span className="text-accent">Check</span> · <span className="text-calisthenics">snowflake = frozen rest</span> · open days close at Madrid midnight.</p>
+            <RestDayPickerForm defaultValue={restDays} effectiveFrom={effectiveFrom} />
+          </>
+        )}
       </section>
 
       {loadError ? (

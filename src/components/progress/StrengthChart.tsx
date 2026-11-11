@@ -31,7 +31,7 @@ export default function StrengthChart({ data }: { data: ProgressPoint[] }) {
         <h3 id="strength-chart-heading" className="text-base font-semibold text-primary">Strength</h3>
         <span className="text-xs text-muted">{unit === "kg" ? "e1RM kg" : "% vs first"}</span>
       </div>
-      <div className={`${segmentedControlStyles} mt-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`} aria-label="Exercises">
+      <div className={`${segmentedControlStyles} mt-4 flex-wrap`} aria-label="Exercises">
         {exercises.map(([id, name]) => (
           <button
             className={segmentedItemStyles(id === activeExercise)}
