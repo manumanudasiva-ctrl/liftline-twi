@@ -5,20 +5,23 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { createTrainingLog, upsertBodyLog, type LogActionState } from "@/app/(app)/log/actions";
 import CheckinCapture, { resizeProofImage, type ExistingProof, type ProofSelection } from "@/components/checkin/CheckinCapture";
 import PRCelebration from "@/components/log/PRCelebration";
+import WellnessBanner from "@/components/log/WellnessBanner";
 import Button from "@/components/ui/Button";
 import Input, { inputStyles } from "@/components/ui/Input";
 import { categoryTabStyles, segmentedControlStyles } from "@/components/ui/SegmentedControl";
 import { getCategoryDetails, logCategories, type LogCategory } from "@/lib/log-categories";
 import { createClient } from "@/lib/supabase/client";
+import type { WellnessSuggestion } from "@/lib/wellness";
 
 type Exercise = { id: number; name: string };
-type LogFormsProps = {
+export type LogFormsProps = {
   activeCategory: LogCategory;
   showBodyweight: boolean;
   exercises: Exercise[];
   existingProof?: ExistingProof | null;
   today: string;
   userId: string;
+  wellnessSuggestion?: WellnessSuggestion | null;
 };
 
 const inputClass = inputStyles.replace("bg-bg", "bg-surface");
@@ -29,7 +32,7 @@ function ErrorMessage({ error }: { error?: string }) {
   return <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">{error}</p>;
 }
 
-export default function LogForms({ activeCategory, showBodyweight, exercises, existingProof, today, userId }: LogFormsProps) {
+export default function LogForms({ activeCategory, showBodyweight, exercises, existingProof, today, userId, wellnessSuggestion = null }: LogFormsProps) {
   const [trainingState, trainingAction, trainingPending] = useActionState(createTrainingLog, initialState);
   const [bodyState, bodyAction, bodyPending] = useActionState(upsertBodyLog, initialState);
   const [selectedExercise, setSelectedExercise] = useState(String(exercises[0]?.id ?? ""));
@@ -192,6 +195,7 @@ export default function LogForms({ activeCategory, showBodyweight, exercises, ex
             setProofStepComplete(false);
             setProofUploadError(null);
           }} />
+          {wellnessSuggestion ? <div className="mt-6"><WellnessBanner suggestion={wellnessSuggestion} /></div> : null}
 
           {showBodyweight ? (
             <form ref={bodyFormRef} action={bodyAction} onSubmit={submitWithProof} className="mt-6 space-y-6">

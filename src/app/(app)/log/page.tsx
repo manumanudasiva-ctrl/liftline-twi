@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import DeleteLogForm from "@/components/log/DeleteLogForm";
 import CategoryChip from "@/components/log/CategoryChip";
-import LogForms from "@/components/log/LogForms";
+import LogFlow from "@/components/log/LogFlow";
 import Card from "@/components/ui/Card";
 import { formatMadridDate, todayMadrid } from "@/lib/dates";
 import { formatLogDetails, isLogCategory, type LogCategory } from "@/lib/log-categories";
 import { signCheckinUrls } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
+import { suggestionForStoredCheck } from "@/lib/wellness";
 
 type LogPageProps = {
   searchParams: Promise<{ tab?: string | string[] | undefined; category?: string | string[] | undefined }>;
@@ -30,7 +31,7 @@ export default async function LogPage({ searchParams }: LogPageProps) {
   if (!user) redirect("/login");
 
   const today = todayMadrid();
-  const [{ data: exercises }, { data: todayProof }, { data: lifts }, { data: bodyLogs }] = await Promise.all([
+  const [{ data: exercises }, { data: todayProof }, { data: lifts }, { data: bodyLogs }, { data: wellnessCheck }] = await Promise.all([
     supabase.from("exercises").select("id, name").order("id"),
     supabase.from("checkins").select("id, photo_path, visibility").eq("user_id", user.id).eq("checkin_date", today).maybeSingle(),
     supabase
@@ -45,6 +46,7 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       .order("logged_on", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(15),
+    supabase.from("wellness_checks").select("feeling, nothing_hurts, areas").eq("user_id", user.id).eq("checked_on", today).maybeSingle(),
   ]);
   const signedProofUrls = todayProof ? await signCheckinUrls([todayProof.photo_path]) : {};
   const existingProof = todayProof && signedProofUrls[todayProof.photo_path]
@@ -82,13 +84,14 @@ export default async function LogPage({ searchParams }: LogPageProps) {
         <p className="mt-4 text-secondary">A quick log turns training into a trend you can actually see.</p>
       </div>
 
-      <LogForms
+      <LogFlow
         activeCategory={activeCategory}
         showBodyweight={showBodyweight}
         exercises={exercises ?? []}
         existingProof={existingProof}
         today={today}
         userId={user.id}
+        initialSuggestion={suggestionForStoredCheck(wellnessCheck)}
       />
 
       <section className="mt-10" aria-labelledby="recent-heading">

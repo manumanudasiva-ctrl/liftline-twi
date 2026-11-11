@@ -13,6 +13,7 @@ type CommentTag = "form_tip" | "encouragement" | "nutrition_idea";
 type PostKind = "lift" | "pr" | "bodyweight" | "checkin";
 type GoalType = "strength" | "hypertrophy" | "fat_loss" | "recomp" | "general";
 export type LogCategory = "weightlifting" | "calisthenics" | "cardio" | "mobility";
+type WellnessFeeling = "great" | "ok" | "tired";
 
 export type Database = {
   public: {
@@ -302,6 +303,35 @@ export type Database = {
           category?: LogCategory;
         },
         { acknowledged_at?: string | null; category?: LogCategory }
+      >;
+      wellness_checks: Table<
+        {
+          id: string;
+          user_id: string;
+          checked_on: string;
+          feeling: WellnessFeeling;
+          nothing_hurts: boolean;
+          areas: Json;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          user_id?: string;
+          checked_on?: string;
+          feeling: WellnessFeeling;
+          nothing_hurts: boolean;
+          areas: Json;
+          created_at?: string;
+          updated_at?: string;
+        },
+        {
+          checked_on?: string;
+          feeling?: WellnessFeeling;
+          nothing_hurts?: boolean;
+          areas?: Json;
+          updated_at?: string;
+        }
       >;
     };
     Views: Record<string, never>;
