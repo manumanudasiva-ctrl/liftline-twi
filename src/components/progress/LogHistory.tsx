@@ -11,10 +11,12 @@ type RecentLog =
 
 export default async function LogHistory() {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
   const [{ data: exercises }, { data: lifts }, { data: bodyLogs }] = await Promise.all([
     supabase.from("exercises").select("id, name").order("id"),
-    supabase.from("lift_logs").select("id, category, exercise_id, activity_name, performed_on, sets, reps, weight_kg, e1rm_kg, duration_minutes, distance_km, created_at").order("performed_on", { ascending: false }).order("created_at", { ascending: false }).limit(15),
-    supabase.from("body_logs").select("id, logged_on, weight_kg, created_at").order("logged_on", { ascending: false }).order("created_at", { ascending: false }).limit(15),
+    supabase.from("lift_logs").select("id, category, exercise_id, activity_name, performed_on, sets, reps, weight_kg, e1rm_kg, duration_minutes, distance_km, created_at").eq("user_id", user.id).order("performed_on", { ascending: false }).order("created_at", { ascending: false }).limit(15),
+    supabase.from("body_logs").select("id, logged_on, weight_kg, created_at").eq("user_id", user.id).order("logged_on", { ascending: false }).order("created_at", { ascending: false }).limit(15),
   ]);
   const exerciseNames = new Map((exercises ?? []).map((exercise) => [exercise.id, exercise.name]));
   const recent: RecentLog[] = [
