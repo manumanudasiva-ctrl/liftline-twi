@@ -7,7 +7,7 @@ type Table<Row, Insert, Update> = {
   Relationships: [];
 };
 
-type Visibility = "private" | "followers";
+type Visibility = "private" | "followers" | "public";
 type FollowStatus = "pending" | "accepted";
 type CommentTag = "form_tip" | "encouragement" | "nutrition_idea";
 type PostKind = "lift" | "pr" | "bodyweight" | "checkin";
@@ -96,6 +96,7 @@ export type Database = {
           e1rm_kg: number | null;
           duration_minutes: number | null;
           distance_km: number | null;
+          checkin_id: string | null;
           note: string | null;
           created_at: string;
         },
@@ -111,6 +112,7 @@ export type Database = {
           weight_kg?: number | null;
           duration_minutes?: number | null;
           distance_km?: number | null;
+          checkin_id?: string | null;
           note?: string | null;
           created_at?: string;
         },
@@ -124,6 +126,7 @@ export type Database = {
           weight_kg?: number | null;
           duration_minutes?: number | null;
           distance_km?: number | null;
+          checkin_id?: string | null;
           note?: string | null;
         }
       >;
@@ -133,6 +136,7 @@ export type Database = {
           user_id: string;
           logged_on: string;
           weight_kg: number;
+          checkin_id: string | null;
           created_at: string;
         },
         {
@@ -140,9 +144,10 @@ export type Database = {
           user_id?: string;
           logged_on: string;
           weight_kg: number;
+          checkin_id?: string | null;
           created_at?: string;
         },
-        { logged_on?: string; weight_kg?: number }
+        { logged_on?: string; weight_kg?: number; checkin_id?: string | null }
       >;
       follows: Table<
         {
@@ -167,6 +172,7 @@ export type Database = {
           user_id: string;
           checkin_date: string;
           photo_path: string;
+          visibility: Visibility;
           created_at: string;
         },
         {
@@ -174,9 +180,10 @@ export type Database = {
           user_id?: string;
           checkin_date?: string;
           photo_path: string;
+          visibility?: Visibility;
           created_at?: string;
         },
-        { checkin_date?: string; photo_path?: string }
+        { checkin_date?: string; photo_path?: string; visibility?: Visibility }
       >;
       posts: Table<
         {
@@ -302,7 +309,12 @@ export type Database = {
       is_accepted_follower: { Args: { viewer: string; owner: string }; Returns: boolean };
       are_friends: { Args: { a: string; b: string }; Returns: boolean };
       can_view_post: { Args: { p_post_id: string }; Returns: boolean };
+      can_view_checkin: { Args: { p_checkin_id: string }; Returns: boolean };
       can_view_progress: { Args: { p_owner: string }; Returns: boolean };
+      get_checkin_dates: {
+        Args: { p_user_id: string; p_start: string; p_end: string };
+        Returns: Array<{ checkin_date: string }>;
+      };
       get_feed: {
         Args: { p_before?: string; p_limit?: number };
         Returns: Array<{

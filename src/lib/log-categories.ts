@@ -51,7 +51,7 @@ export function isPrEligible(category: LogCategory) {
 }
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date.");
-const visibilitySchema = z.enum(["private", "followers"]);
+const visibilitySchema = z.enum(["private", "followers", "public"]);
 const noteSchema = z.string().trim().max(280, "Note must be 280 characters or fewer.").nullable();
 const captionSchema = z.string().trim().max(280, "Caption must be 280 characters or fewer.").nullable();
 const activitySchema = z.string().trim().min(1, "Enter an activity or exercise.").max(80, "Name must be 80 characters or fewer.");

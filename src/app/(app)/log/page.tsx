@@ -5,6 +5,7 @@ import LogForms from "@/components/log/LogForms";
 import Card from "@/components/ui/Card";
 import { formatMadridDate, todayMadrid } from "@/lib/dates";
 import { formatLogDetails, isLogCategory, type LogCategory } from "@/lib/log-categories";
+import { signCheckinUrls } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
 type LogPageProps = {
@@ -28,9 +29,10 @@ export default async function LogPage({ searchParams }: LogPageProps) {
 
   if (!user) redirect("/login");
 
-  const [{ data: exercises }, { data: settings }, { data: lifts }, { data: bodyLogs }] = await Promise.all([
+  const today = todayMadrid();
+  const [{ data: exercises }, { data: todayProof }, { data: lifts }, { data: bodyLogs }] = await Promise.all([
     supabase.from("exercises").select("id, name").order("id"),
-    supabase.from("profile_settings").select("default_visibility").eq("user_id", user.id).maybeSingle(),
+    supabase.from("checkins").select("id, photo_path, visibility").eq("user_id", user.id).eq("checkin_date", today).maybeSingle(),
     supabase
       .from("lift_logs")
       .select("id, category, exercise_id, activity_name, performed_on, sets, reps, weight_kg, e1rm_kg, duration_minutes, distance_km, note, created_at")
@@ -44,6 +46,10 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       .order("created_at", { ascending: false })
       .limit(15),
   ]);
+  const signedProofUrls = todayProof ? await signCheckinUrls([todayProof.photo_path]) : {};
+  const existingProof = todayProof && signedProofUrls[todayProof.photo_path]
+    ? { id: todayProof.id, imageUrl: signedProofUrls[todayProof.photo_path], visibility: todayProof.visibility }
+    : null;
 
   const exerciseNames = new Map((exercises ?? []).map((exercise) => [exercise.id, exercise.name]));
   const recent: RecentLog[] = [
@@ -80,8 +86,9 @@ export default async function LogPage({ searchParams }: LogPageProps) {
         activeCategory={activeCategory}
         showBodyweight={showBodyweight}
         exercises={exercises ?? []}
-        defaultVisibility={settings?.default_visibility ?? "private"}
-        today={todayMadrid()}
+        existingProof={existingProof}
+        today={today}
+        userId={user.id}
       />
 
       <section className="mt-10" aria-labelledby="recent-heading">
