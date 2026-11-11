@@ -114,6 +114,7 @@ language sql stable security definer set search_path = public as $$
         when exists (
           select 1 from public.checkins c
           where c.user_id = days.uid and c.checkin_date = days.day
+            and (c.visibility::text <> 'private' or c.user_id = auth.uid())
         ) then 'done'
         when days.day = days.today then 'open'
         when extract(dow from days.day)::smallint = any(coalesce((
@@ -191,6 +192,7 @@ language sql stable security definer set search_path = public as $$
         when exists (
           select 1 from public.checkins c
           where c.user_id = days.uid and c.checkin_date = days.day
+            and (c.visibility::text <> 'private' or c.user_id = auth.uid())
         ) then 'done'
         when days.day > days.today then 'future'
         when days.day = days.today then 'open'
