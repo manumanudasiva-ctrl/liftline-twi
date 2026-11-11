@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CalendarCheck, ChevronRight } from "lucide-react";
 import DeleteLogForm from "@/components/log/DeleteLogForm";
 import CategoryChip from "@/components/log/CategoryChip";
 import LogForms from "@/components/log/LogForms";
@@ -8,7 +10,7 @@ import { formatLogDetails, isLogCategory, type LogCategory } from "@/lib/log-cat
 import { createClient } from "@/lib/supabase/server";
 
 type LogPageProps = {
-  searchParams: Promise<{ tab?: string | string[] | undefined; category?: string | string[] | undefined }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 type RecentLog =
@@ -17,8 +19,9 @@ type RecentLog =
 
 export default async function LogPage({ searchParams }: LogPageProps) {
   const params = await searchParams;
-  const requestedTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
-  const requestedCategory = Array.isArray(params.category) ? params.category[0] : params.category;
+  const value = (key: string) => Array.isArray(params[key]) ? params[key]?.[0] : params[key];
+  const requestedTab = value("tab");
+  const requestedCategory = value("category");
   const activeCategory = isLogCategory(requestedCategory) ? requestedCategory : "weightlifting";
   const showBodyweight = requestedTab === "bodyweight";
   const supabase = await createClient();
@@ -46,6 +49,16 @@ export default async function LogPage({ searchParams }: LogPageProps) {
   ]);
 
   const exerciseNames = new Map((exercises ?? []).map((exercise) => [exercise.id, exercise.name]));
+  const requestedExercise = Number(value("exercise_id"));
+  const prefill = {
+    exerciseId: Number.isInteger(requestedExercise) && exerciseNames.has(requestedExercise) ? String(requestedExercise) : undefined,
+    activityName: value("activity_name")?.trim().slice(0, 80) || undefined,
+    sets: boundedNumber(value("sets"), 1, 20),
+    reps: boundedNumber(value("reps"), 1, 50),
+    weightKg: boundedNumber(value("weight_kg"), 0, 600),
+    durationMinutes: boundedNumber(value("minutes"), 1, 1440),
+    distanceKm: boundedNumber(value("km"), 0.01, 1000),
+  };
   const recent: RecentLog[] = [
     ...(lifts ?? []).map((lift) => ({
       type: "lift" as const,
@@ -76,12 +89,19 @@ export default async function LogPage({ searchParams }: LogPageProps) {
         <p className="mt-4 text-secondary">A quick log turns training into a trend you can actually see.</p>
       </div>
 
+      <Link className="mb-6 flex min-h-11 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-4 transition-colors hover:border-secondary" href="/plan">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-accent"><CalendarCheck size={20} aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-primary">Open workout planner</span><span className="mt-1 block text-xs text-muted">Follow today&apos;s checklist or edit your templates.</span></span>
+        <ChevronRight className="shrink-0 text-muted" size={18} aria-hidden="true" />
+      </Link>
+
       <LogForms
         activeCategory={activeCategory}
         showBodyweight={showBodyweight}
         exercises={exercises ?? []}
         defaultVisibility={settings?.default_visibility ?? "private"}
         today={todayMadrid()}
+        prefill={prefill}
       />
 
       <section className="mt-10" aria-labelledby="recent-heading">
@@ -109,4 +129,10 @@ export default async function LogPage({ searchParams }: LogPageProps) {
       </section>
     </section>
   );
+}
+
+function boundedNumber(value: string | undefined, min: number, max: number) {
+  if (value === undefined || value.trim() === "") return undefined;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= min && number <= max ? String(number) : undefined;
 }

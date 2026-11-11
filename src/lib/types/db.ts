@@ -82,6 +82,93 @@ export type Database = {
         { id: number; slug: string; name: string; category: string },
         { id?: number; slug?: string; name?: string; category?: string }
       >;
+      plans: Table<
+        {
+          id: string;
+          user_id: string;
+          name: string;
+          weekdays: number[];
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          user_id?: string;
+          name: string;
+          weekdays?: number[];
+          created_at?: string;
+          updated_at?: string;
+        },
+        {
+          name?: string;
+          weekdays?: number[];
+          updated_at?: string;
+        }
+      >;
+      plan_items: Table<
+        {
+          id: string;
+          plan_id: string;
+          user_id: string;
+          position: number;
+          category: LogCategory;
+          exercise_id: number | null;
+          activity_name: string | null;
+          target_sets: number | null;
+          target_reps: number | null;
+          target_weight_kg: number | null;
+          target_minutes: number | null;
+          target_distance_km: number | null;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          plan_id: string;
+          user_id?: string;
+          position?: number;
+          category: LogCategory;
+          exercise_id?: number | null;
+          activity_name?: string | null;
+          target_sets?: number | null;
+          target_reps?: number | null;
+          target_weight_kg?: number | null;
+          target_minutes?: number | null;
+          target_distance_km?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        },
+        {
+          plan_id?: string;
+          position?: number;
+          category?: LogCategory;
+          exercise_id?: number | null;
+          activity_name?: string | null;
+          target_sets?: number | null;
+          target_reps?: number | null;
+          target_weight_kg?: number | null;
+          target_minutes?: number | null;
+          target_distance_km?: number | null;
+          updated_at?: string;
+        }
+      >;
+      plan_item_checks: Table<
+        {
+          id: string;
+          plan_item_id: string;
+          user_id: string;
+          completed_on: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          plan_item_id: string;
+          user_id?: string;
+          completed_on?: string;
+          created_at?: string;
+        },
+        { completed_on?: string }
+      >;
       lift_logs: Table<
         {
           id: string;
@@ -377,6 +464,10 @@ export type Database = {
           bw_ratio: number | null;
           progress_pct: number | null;
         }>;
+      };
+      reorder_plan_item: {
+        Args: { p_item_id: string; p_direction: number };
+        Returns: undefined;
       };
     };
     Enums: {

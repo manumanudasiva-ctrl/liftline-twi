@@ -10,7 +10,8 @@ import { categoryTabStyles, segmentedControlStyles } from "@/components/ui/Segme
 import { getCategoryDetails, logCategories, type LogCategory } from "@/lib/log-categories";
 
 type Exercise = { id: number; name: string };
-type LogFormsProps = { activeCategory: LogCategory; showBodyweight: boolean; exercises: Exercise[]; defaultVisibility: "private" | "followers"; today: string };
+type LogPrefill = { exerciseId?: string; activityName?: string; sets?: string; reps?: string; weightKg?: string; durationMinutes?: string; distanceKm?: string };
+type LogFormsProps = { activeCategory: LogCategory; showBodyweight: boolean; exercises: Exercise[]; defaultVisibility: "private" | "followers"; today: string; prefill?: LogPrefill };
 const inputClass = inputStyles.replace("bg-bg", "bg-surface");
 const initialState: LogActionState = { ok: false };
 
@@ -19,11 +20,11 @@ function ErrorMessage({ error }: { error?: string }) {
   return <p className="rounded-xl border border-warning bg-surface-2 px-4 py-4 text-sm text-warning" role="alert">{error}</p>;
 }
 
-export default function LogForms({ activeCategory, showBodyweight, exercises, defaultVisibility, today }: LogFormsProps) {
+export default function LogForms({ activeCategory, showBodyweight, exercises, defaultVisibility, today, prefill = {} }: LogFormsProps) {
   const [trainingState, trainingAction, trainingPending] = useActionState(createTrainingLog, initialState);
   const [bodyState, bodyAction, bodyPending] = useActionState(upsertBodyLog, initialState);
-  const [selectedExercise, setSelectedExercise] = useState(String(exercises[0]?.id ?? ""));
-  const [liftWeight, setLiftWeight] = useState("20");
+  const [selectedExercise, setSelectedExercise] = useState(prefill.exerciseId ?? String(exercises[0]?.id ?? ""));
+  const [liftWeight, setLiftWeight] = useState(prefill.weightKg ?? "20");
   const [toast, setToast] = useState<string | null>(null);
   const [celebration, setCelebration] = useState<{ id: string; exerciseName: string; e1rm?: number } | null>(null);
   const trainingFormRef = useRef<HTMLFormElement>(null);
@@ -34,9 +35,10 @@ export default function LogForms({ activeCategory, showBodyweight, exercises, de
   selectedExerciseRef.current = selectedExercise;
 
   useEffect(() => {
+    if (prefill.exerciseId) return;
     const savedExercise = window.localStorage.getItem("liftline:last-exercise");
     if (savedExercise && exercises.some((exercise) => String(exercise.id) === savedExercise)) setSelectedExercise(savedExercise);
-  }, [exercises]);
+  }, [exercises, prefill.exerciseId]);
 
   useEffect(() => {
     if (!trainingState.ok || !trainingState.submitId || handledTrainingId.current === trainingState.submitId) return;
@@ -108,10 +110,10 @@ export default function LogForms({ activeCategory, showBodyweight, exercises, de
       ) : (
         <form ref={trainingFormRef} action={trainingAction} className="mt-4 space-y-6">
           <input type="hidden" name="category" value={activeCategory} />
-          {activeCategory === "weightlifting" && <><label className="block text-sm font-medium text-primary">Exercise<select className={inputClass} name="exercise_id" value={selectedExercise} onChange={(event) => updateExercise(event.target.value)} required><option value="" disabled>Choose an exercise</option>{exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label><SetsAndReps /><div><label className="block text-sm font-medium text-primary" htmlFor="lift-weight">Weight (kg)</label><div className="mt-2 flex items-center gap-2"><Button className="min-w-11 px-0 text-xl" variant="secondary" onClick={() => adjustWeight(-2.5)} aria-label="Decrease weight by 2.5 kilograms">−</Button><Input id="lift-weight" className="mt-0 bg-surface text-center" name="weight_kg" type="number" inputMode="decimal" min="0" max="600" step="0.5" value={liftWeight} onChange={(event) => setLiftWeight(event.target.value)} required /><Button className="min-w-11 px-0 text-xl" variant="secondary" onClick={() => adjustWeight(2.5)} aria-label="Increase weight by 2.5 kilograms">+</Button></div></div></>}
-          {activeCategory === "calisthenics" && <><ActivityField label="Exercise" /><SetsAndReps /><label className="block text-sm font-medium text-primary">Added weight (kg) <span className="font-normal text-muted">(optional)</span><Input className="bg-surface" name="weight_kg" type="number" inputMode="decimal" min="0" max="600" step="0.5" /></label></>}
-          {activeCategory === "cardio" && <><ActivityField label="Activity" /><DurationField /><label className="block text-sm font-medium text-primary">Distance (km) <span className="font-normal text-muted">(optional)</span><Input className="bg-surface" name="distance_km" type="number" inputMode="decimal" min="0.01" max="1000" step="0.01" /></label></>}
-          {activeCategory === "mobility" && <><ActivityField label="Exercise" /><DurationField /></>}
+          {activeCategory === "weightlifting" && <><label className="block text-sm font-medium text-primary">Exercise<select className={inputClass} name="exercise_id" value={selectedExercise} onChange={(event) => updateExercise(event.target.value)} required><option value="" disabled>Choose an exercise</option>{exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label><SetsAndReps sets={prefill.sets} reps={prefill.reps} /><div><label className="block text-sm font-medium text-primary" htmlFor="lift-weight">Weight (kg)</label><div className="mt-2 flex items-center gap-2"><Button className="min-w-11 px-0 text-xl" variant="secondary" onClick={() => adjustWeight(-2.5)} aria-label="Decrease weight by 2.5 kilograms">−</Button><Input id="lift-weight" className="mt-0 bg-surface text-center" name="weight_kg" type="number" inputMode="decimal" min="0" max="600" step="0.5" value={liftWeight} onChange={(event) => setLiftWeight(event.target.value)} required /><Button className="min-w-11 px-0 text-xl" variant="secondary" onClick={() => adjustWeight(2.5)} aria-label="Increase weight by 2.5 kilograms">+</Button></div></div></>}
+          {activeCategory === "calisthenics" && <><ActivityField label="Exercise" defaultValue={prefill.activityName} /><SetsAndReps sets={prefill.sets} reps={prefill.reps} /><label className="block text-sm font-medium text-primary">Added weight (kg) <span className="font-normal text-muted">(optional)</span><Input className="bg-surface" name="weight_kg" type="number" inputMode="decimal" min="0" max="600" step="0.5" defaultValue={prefill.weightKg} /></label></>}
+          {activeCategory === "cardio" && <><ActivityField label="Activity" defaultValue={prefill.activityName} /><DurationField defaultValue={prefill.durationMinutes} /><label className="block text-sm font-medium text-primary">Distance (km) <span className="font-normal text-muted">(optional)</span><Input className="bg-surface" name="distance_km" type="number" inputMode="decimal" min="0.01" max="1000" step="0.01" defaultValue={prefill.distanceKm} /></label></>}
+          {activeCategory === "mobility" && <><ActivityField label="Exercise" defaultValue={prefill.activityName} /><DurationField defaultValue={prefill.durationMinutes} /></>}
           <label className="block text-sm font-medium text-primary">Date<Input className="bg-surface" name="performed_on" type="date" defaultValue={today} required /></label>
           <label className="block text-sm font-medium text-primary">Note <span className="font-normal text-muted">(optional)</span><Input className="bg-surface" name="note" /></label>
           <label className="block text-sm font-medium text-primary">Caption <span className="font-normal text-muted">(optional)</span><textarea className={`${inputClass} min-h-20 py-4`} name="caption" rows={2} /></label>
@@ -124,16 +126,16 @@ export default function LogForms({ activeCategory, showBodyweight, exercises, de
   );
 }
 
-function ActivityField({ label }: { label: string }) {
-  return <label className="block text-sm font-medium text-primary">{label}<Input className="bg-surface" name="activity_name" maxLength={80} required /></label>;
+function ActivityField({ label, defaultValue }: { label: string; defaultValue?: string }) {
+  return <label className="block text-sm font-medium text-primary">{label}<Input className="bg-surface" name="activity_name" maxLength={80} defaultValue={defaultValue} required /></label>;
 }
 
-function SetsAndReps() {
-  return <div className="grid grid-cols-2 gap-4"><label className="block text-sm font-medium text-primary">Sets<Input className="bg-surface" name="sets" type="number" inputMode="numeric" min="1" max="20" step="1" defaultValue="3" required /></label><label className="block text-sm font-medium text-primary">Reps<Input className="bg-surface" name="reps" type="number" inputMode="numeric" min="1" max="50" step="1" defaultValue="5" required /></label></div>;
+function SetsAndReps({ sets = "3", reps = "5" }: { sets?: string; reps?: string }) {
+  return <div className="grid grid-cols-2 gap-4"><label className="block text-sm font-medium text-primary">Sets<Input className="bg-surface" name="sets" type="number" inputMode="numeric" min="1" max="20" step="1" defaultValue={sets} required /></label><label className="block text-sm font-medium text-primary">Reps<Input className="bg-surface" name="reps" type="number" inputMode="numeric" min="1" max="50" step="1" defaultValue={reps} required /></label></div>;
 }
 
-function DurationField() {
-  return <label className="block text-sm font-medium text-primary">Minutes<Input className="bg-surface" name="duration_minutes" type="number" inputMode="numeric" min="1" max="1440" step="1" required /></label>;
+function DurationField({ defaultValue }: { defaultValue?: string }) {
+  return <label className="block text-sm font-medium text-primary">Minutes<Input className="bg-surface" name="duration_minutes" type="number" inputMode="numeric" min="1" max="1440" step="1" defaultValue={defaultValue} required /></label>;
 }
 
 function VisibilityToggle({ defaultChecked }: { defaultChecked: boolean }) {

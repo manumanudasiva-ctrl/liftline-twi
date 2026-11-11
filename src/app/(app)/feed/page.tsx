@@ -24,9 +24,10 @@ export default async function FeedPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Today</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-[-0.04em] text-primary">Your circle</h1>
         </div>
-        <Link className="min-h-11 rounded-xl border border-border px-4 py-2 text-sm font-medium text-secondary hover:border-secondary hover:text-primary" href="/people">
-          People
-        </Link>
+        <div className="flex gap-2">
+          <Link className="inline-flex min-h-11 items-center rounded-xl bg-accent px-4 py-2 text-sm font-medium text-bg hover:brightness-95" href="/plan">Plan</Link>
+          <Link className="inline-flex min-h-11 items-center rounded-xl border border-border px-3 py-2 text-sm font-medium text-secondary hover:border-secondary hover:text-primary" href="/people">People</Link>
+        </div>
       </div>
 
       {error ? (
