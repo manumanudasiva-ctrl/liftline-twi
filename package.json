@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --project-id bbbmzhnlilyniyrgtwht > src/lib/types/db.ts",
     "seed": "tsx --env-file=.env.local scripts/seed.mts",
-    "test": "tsx --test scripts/seed-guards.test.mts src/lib/log-categories.test.ts src/lib/proof-visibility.test.ts",
+    "test": "tsx --test scripts/seed-guards.test.mts src/lib/log-categories.test.ts src/lib/proof-visibility.test.ts src/lib/wellness.test.ts",
     "test:seed": "tsx --test scripts/seed-guards.test.mts"
   },
   "dependencies": {
